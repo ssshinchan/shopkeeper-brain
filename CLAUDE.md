@@ -1,0 +1,1 @@
+尽量使用IDEA或VSCode的MCP

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>document_spliter_node 文档切分节点 - 方法调用关系流程图</title>
+<style>
+body { margin:0; padding:24px; background:#f0f2f5; display:flex; justify-content:center; font-family:'Microsoft YaHei','PingFang SC',sans-serif; }
+svg { background:white; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.08); max-width:100%; height:auto; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 940 920" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC','Helvetica Neue',sans-serif">
+
+<defs>
+  <marker id="ah" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0,0 7,2.5 0,5" fill="#999"/>
+  </marker>
+  <marker id="ahb" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0,0 7,2.5 0,5" fill="#7BAFD4"/>
+  </marker>
+  <marker id="ahg" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0,0 7,2.5 0,5" fill="#aaa"/>
+  </marker>
+</defs>
+
+<!-- Page background -->
+<rect width="940" height="920" fill="#FAFBFC" rx="6"/>
+
+<!-- Title -->
+<text x="470" y="30" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">document_spliter_node 文档切分节点 · 方法调用关系流程图</text>
+
+<!-- Left column bg -->
+<rect x="10" y="46" width="418" height="840" rx="8" fill="#EDF2F7" stroke="#D8E0E8" stroke-width="0.5"/>
+<!-- Right column bg -->
+<rect x="442" y="46" width="488" height="840" rx="8" fill="#F7F5F0" stroke="#E8E4DA" stroke-width="0.5"/>
+
+<!-- Column labels -->
+<text x="219" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#666">主流程 (process 方法)</text>
+<text x="686" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#666">子方法 / 内部逻辑</text>
+
+<!-- ============================== BOX 1: process() ============================== -->
+<rect x="24" y="76" width="390" height="78" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="76" width="4" height="78" rx="2" fill="#4A90D9"/>
+<text x="40" y="94" font-size="11.5" font-weight="bold" fill="#333">process(state) — 主入口（8步）</text>
+<text x="40" y="109" font-size="9" fill="#555">① _get_inputs() 获取参数  ② _split_by_headings() 按标题切分</text>
+<text x="40" y="122" font-size="9" fill="#555">③ _split_and_merge_sections() 切分&amp;合并  ④ _assmbel_chunks() 组装</text>
+<text x="40" y="138" font-size="9" fill="#555">⑤ 更新 state['chunks']  ⑥ _log_summary()  ⑦ _backup_chunks()</text>
+
+<line x1="219" y1="154" x2="219" y2="175" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+
+<!-- ============================== BOX 2: _get_inputs ============================== -->
+<rect x="24" y="175" width="390" height="83" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="175" width="4" height="83" rx="2" fill="#5BAD3C"/>
+<text x="40" y="193" font-size="11" font-weight="bold" fill="#333">_get_inputs(state)</text>
+<text x="40" y="208" font-size="9" fill="#555">获取 md_content，统一换行符（\r\n → \n）</text>
+<text x="40" y="221" font-size="9" fill="#555">获取 file_title，从 config 读取 max/min_content_length</text>
+<text x="40" y="234" font-size="9" fill="#555">校验参数合法性（max &gt; 0，max ≥ min）</text>
+<text x="40" y="251" font-size="9" fill="#185FA5" font-style="italic">→ 返回: (md_content, file_title, max_len, min_len)</text>
+
+<line x1="219" y1="258" x2="219" y2="282" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+
+<!-- ============================== BOX 3: _split_by_headings ============================== -->
+<rect x="24" y="282" width="390" height="92" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="282" width="4" height="92" rx="2" fill="#D4A017"/>
+<text x="40" y="300" font-size="11" font-weight="bold" fill="#333">_split_by_headings(md_content, file_title)</text>
+<text x="40" y="315" font-size="9" fill="#555">维护 hierarchy[7] 标题层级栈，按行遍历文档</text>
+<text x="40" y="328" font-size="9" fill="#555">跳过代码块围栏（```/~~~），正则匹配 #{1,6} 标题</text>
+<text x="40" y="341" font-size="9" fill="#555">命中标题 → 调用内部闭包 _get_section() 封装前一段</text>
+<text x="40" y="354" font-size="9" fill="#555">若 body 含 &lt;table&gt; → MarkdownTableLinearizer 线性化</text>
+<text x="40" y="368" font-size="9" fill="#185FA5" font-style="italic">→ 返回: (sections[{file_title,parent_title,title,body}], has_title)</text>
+
+<line x1="219" y1="374" x2="219" y2="398" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+
+<!-- ============================== BOX 4: _split_and_merge_sections ============================== -->
+<rect x="24" y="398" width="390" height="72" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="398" width="4" height="72" rx="2" fill="#8B6FC0"/>
+<text x="40" y="416" font-size="11" font-weight="bold" fill="#333">_split_and_merge_sections(sections, max, min)</text>
+<text x="40" y="431" font-size="9" fill="#555">① 调用 _split_long_sections()，按 max_len 长切分</text>
+<text x="40" y="444" font-size="9" fill="#555">② 调用 _merge_short_sections()，按 min_len 短合并</text>
+<text x="40" y="464" font-size="9" fill="#185FA5" font-style="italic">→ 返回: final_sections</text>
+
+<line x1="219" y1="470" x2="219" y2="494" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+
+<!-- ============================== BOX 5: _assmbel_chunks ============================== -->
+<rect x="24" y="494" width="390" height="75" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="494" width="4" height="75" rx="2" fill="#3AACAC"/>
+<text x="40" y="512" font-size="11" font-weight="bold" fill="#333">_assmbel_chunks(final_sections)</text>
+<text x="40" y="527" font-size="9" fill="#555">遍历 section，拼接 content = title + "\n\n" + body</text>
+<text x="40" y="540" font-size="9" fill="#555">组装 chunk: {file_title, parent_title, title, content}</text>
+<text x="40" y="553" font-size="9" fill="#555">若有 part 字段则携带分段编号</text>
+<text x="40" y="563" font-size="9" fill="#185FA5" font-style="italic">→ 返回: chunks 列表</text>
+
+<line x1="219" y1="569" x2="219" y2="592" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+
+<!-- ============================== BOX 6+7: log+backup ============================== -->
+<rect x="24" y="592" width="390" height="50" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="592" width="4" height="50" rx="2" fill="#B0B8C4"/>
+<text x="40" y="610" font-size="10.5" font-weight="bold" fill="#555">_log_summary()  [可选统计]</text>
+<text x="40" y="625" font-size="9" fill="#777">输出原文档行数 / 最终切片数 / 前5个章节预览</text>
+<!-- divider -->
+<line x1="250" y1="593" x2="250" y2="641" stroke="#E0E6EE" stroke-width="0.5"/>
+<text x="265" y="610" font-size="10.5" font-weight="bold" fill="#555">_backup_chunks()  [可选备份]</text>
+<text x="265" y="625" font-size="9" fill="#777">JSON 序列化 → 写入 chunks.json</text>
+
+<line x1="219" y1="642" x2="219" y2="665" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+
+<!-- ============================== BOX 8: return state ============================== -->
+<rect x="24" y="665" width="390" height="34" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="24" y="665" width="4" height="34" rx="2" fill="#888"/>
+<text x="40" y="686" font-size="9.5" fill="#555">state['chunks'] = chunks → return state</text>
+
+<!-- ============================================================ -->
+<!-- RIGHT COLUMN — Sub methods                                    -->
+<!-- ============================================================ -->
+
+<!-- ============================== SUB A: _get_section (closure) ============================== -->
+<rect x="458" y="282" width="462" height="90" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="458" y="282" width="4" height="90" rx="2" fill="#E8C44A"/>
+<text x="474" y="300" font-size="10.5" font-weight="bold" fill="#333">内部闭包 _get_section()  [_split_by_headings 内定义]</text>
+<text x="474" y="315" font-size="9" fill="#555">取 body_lines 内容，若 body/title 非空则封装 section</text>
+<text x="474" y="328" font-size="9" fill="#555">父标题从 hierarchy 反向查找最近非空标题</text>
+<text x="474" y="341" font-size="9" fill="#555">body 含 &lt;table&gt; → MarkdownTableLinearizer.process()</text>
+<text x="474" y="362" font-size="9" fill="#185FA5" font-style="italic">→ sections.append({file_title, parent_title, title, body})</text>
+
+<!-- ============================== SUB B: _split_long_sections ============================== -->
+<rect x="458" y="398" width="462" height="96" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="458" y="398" width="4" height="96" rx="2" fill="#C07BB5"/>
+<text x="474" y="416" font-size="10.5" font-weight="bold" fill="#333">_split_long_sections(sections, max_len)</text>
+<text x="474" y="431" font-size="9" fill="#555">遍历 sections，计算 len(title + "\n\n" + body)</text>
+<text x="474" y="444" font-size="9" fill="#555">超过 max_len → RecursiveCharacterTextSplitter</text>
+<text x="474" y="457" font-size="9" fill="#555">separators: [\n\n, \n, 。！？.!? 空格 ""]，overlap=0</text>
+<text x="474" y="470" font-size="9" fill="#555">切分后子块标题加后缀 -1/-2/...，写入 part 字段</text>
+<text x="474" y="488" font-size="9" fill="#185FA5" font-style="italic">→ 返回: current_sections</text>
+
+<!-- Arrow B→C -->
+<line x1="689" y1="494" x2="689" y2="518" stroke="#7BAFD4" stroke-width="1" marker-end="url(#ahb)"/>
+
+<!-- ============================== SUB C: _merge_short_sections ============================== -->
+<rect x="458" y="518" width="462" height="112" rx="5" fill="white" stroke="#D0D5DD" stroke-width="0.5"/>
+<rect x="458" y="518" width="4" height="112" rx="2" fill="#9B6FC0"/>
+<text x="474" y="536" font-size="10.5" font-weight="bold" fill="#333">_merge_short_sections(sections, min_len)</text>
+<text x="474" y="551" font-size="9" fill="#555">贪心累加算法：current = sections[0]，从 [1] 开始遍历</text>
+<text x="474" y="564" font-size="9" fill="#555">同源（parent_title 相同）且 len(body) &lt; min_len →</text>
+<text x="474" y="577" font-size="9" fill="#555">    body 追加 + title 拼接（不满足则 append 并切换）</text>
+<text x="474" y="590" font-size="9" fill="#555">合并后对同父标题多 part 重新计数，标题加 "-N" 后缀</text>
+<text x="474" y="607" font-size="9" fill="#555">append 最后一个 current_section，完成全部合并</text>
+<text x="474" y="624" font-size="9" fill="#185FA5" font-style="italic">→ 返回: result (final_sections)</text>
+
+<!-- ============================================================ -->
+<!-- CROSS ARROWS                                                  -->
+<!-- ============================================================ -->
+<!-- BOX3 → SUB A -->
+<path d="M414,328 L436,328 L436,327 L458,327" fill="none" stroke="#7BAFD4" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ahb)"/>
+<rect x="422" y="319" width="28" height="14" rx="3" fill="#7BAFD4" opacity="0.15"/>
+<text x="436" y="330" text-anchor="middle" font-size="8" fill="#5A9BC7">调用</text>
+
+<!-- BOX4 → SUB B -->
+<path d="M414,444 L436,444 L436,446 L458,446" fill="none" stroke="#7BAFD4" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ahb)"/>
+<rect x="422" y="436" width="28" height="14" rx="3" fill="#7BAFD4" opacity="0.15"/>
+<text x="436" y="447" text-anchor="middle" font-size="8" fill="#5A9BC7">调用</text>
+
+<!-- ============================================================ -->
+<!-- DATA FLOW LABELS ON MAIN ARROWS                               -->
+<!-- ============================================================ -->
+<text x="230" y="274" font-size="7.5" fill="#888" font-style="italic">(md_content, file_title, max, min)</text>
+<text x="230" y="393" font-size="7.5" fill="#888" font-style="italic">(sections, has_title)</text>
+<text x="230" y="490" font-size="7.5" fill="#888" font-style="italic">(final_sections)</text>
+<text x="230" y="586" font-size="7.5" fill="#888" font-style="italic">(chunks)</text>
+<text x="230" y="659" font-size="7.5" fill="#888" font-style="italic">(chunks)</text>
+
+<!-- ============================================================ -->
+<!-- CHUNK STRUCTURE CARD                                          -->
+<!-- ============================================================ -->
+<rect x="458" y="660" width="462" height="100" rx="5" fill="#F8F4FB" stroke="#D8CCE8" stroke-width="0.5"/>
+<rect x="458" y="660" width="4" height="100" rx="2" fill="#8B6FC0"/>
+<text x="474" y="677" font-size="10.5" font-weight="bold" fill="#7A5BA0">最终 chunk 数据结构</text>
+<text x="474" y="693" font-size="9" fill="#555">file_title    — 文件标题（来源文件名）</text>
+<text x="474" y="706" font-size="9" fill="#555">parent_title  — 父标题（同层结构定位）</text>
+<text x="474" y="719" font-size="9" fill="#555">title         — 当前块标题（含 -N 分段后缀）</text>
+<text x="474" y="732" font-size="9" fill="#555">content       — title + "\n\n" + body（送入 embedding）</text>
+<text x="474" y="745" font-size="9" fill="#555">part          — 分段编号（仅长切分时存在）</text>
+
+<!-- chunk card label -->
+<text x="474" y="755" font-size="8.5" fill="#185FA5" font-style="italic">此结构直接传入 embedding_chunks_node → Milvus 入库</text>
+
+<!-- ============================================================ -->
+<!-- LEGEND                                                        -->
+<!-- ============================================================ -->
+<rect x="10" y="876" width="920" height="36" rx="6" fill="white" stroke="#E0E0E0" stroke-width="0.5"/>
+<line x1="30" y1="894" x2="65" y2="894" stroke="#999" stroke-width="1" marker-end="url(#ah)"/>
+<text x="72" y="898" font-size="9" fill="#666">主流程顺序调用</text>
+<line x1="190" y1="894" x2="225" y2="894" stroke="#7BAFD4" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ahb)"/>
+<text x="232" y="898" font-size="9" fill="#666">子方法调用</text>
+<line x1="330" y1="894" x2="365" y2="894" stroke="#7BAFD4" stroke-width="1" marker-end="url(#ahb)"/>
+<text x="372" y="898" font-size="9" fill="#666">顺序调用（子→子）</text>
+<text x="500" y="898" font-size="9" fill="#185FA5" font-style="italic">蓝色斜体</text>
+<text x="555" y="898" font-size="9" fill="#666">= 参数/返回值</text>
+<text x="660" y="898" font-size="9" fill="#555">左列 = 主干流程 ｜ 右列 = 子方法内部逻辑</text>
+
+</svg>
+</body>
+</html>
