@@ -1,7 +1,7 @@
 """
-导入流程节点基类
+インポート処理ノードの基底クラス
 
-定义统一的节点接口规范，提供通用功能
+統一されたノードインターフェース仕様を定義し、共通機能を提供する
 """
 
 from abc import ABC, abstractmethod
@@ -10,56 +10,56 @@ import logging
 
 from knowledge.processor.import_process.config import ImportConfig, get_config
 from knowledge.processor.import_process.exceptions import ImportProcessError
-T = TypeVar("T")  # 泛型状态类型
+T = TypeVar("T")  # 汎用の状態型
 
 
 class BaseNode(ABC):
     """
-    导入流程节点基类
+    インポート処理ノードの基底クラス
 
-    所有节点类都应继承此基类，实现 process 方法。
-    基类提供统一的日志、任务追踪和错误处理。
+    すべてのノードクラスはこの基底クラスを継承し、process メソッドを実装する。
+    基底クラスは統一されたログ出力、タスク追跡、エラーハンドリングを提供する。
 
-    使用示例:
+    使用例:
         class MyNode(BaseNode):
             name = "my_node"
 
             def process(self, state):
-                # 实现具体逻辑
+                # 具体的な処理を実装する
                 return state
 
-        # 作为 LangGraph 节点使用
+        # LangGraph のノードとして使用する
         node = MyNode()
         workflow.add_node("my_node", node)
     """
 
-    name: str = "base_node"  # 节点名称，子类应覆盖
+    name: str = "base_node"  # ノード名。サブクラスでオーバーライドすること
 
     def __init__(self, config: Optional[ImportConfig] = None):
         """
-        初始化节点
+        ノードを初期化する
 
         Args:
-            config: 配置对象，默认使用全局配置
+            config: 設定オブジェクト。省略時はグローバル設定を使用する
         """
         self.config = config or get_config()
         self.logger = logging.getLogger(f"import.{self.name}")
 
     def __call__(self, state: T) -> T:
         """
-        节点执行入口
+        ノード実行のエントリーポイント
 
-        LangGraph 调用节点时会调用此方法。
-        提供统一的日志输出、任务追踪和异常处理。
+        LangGraph がノードを呼び出す際にこのメソッドが呼ばれる。
+        統一されたログ出力、タスク追跡、例外処理を提供する。
 
         Args:
-            state: 图状态字典
+            state: グラフの状態辞書
 
         Returns:
-            更新后的状态字典
+            更新後の状態辞書
 
         Raises:
-            ImportProcessError: 节点执行失败时抛出
+            ImportProcessError: ノードの実行に失敗した場合に送出される
         """
 
         self.logger.info(f"--- {self.name} 开始 ---")
@@ -70,7 +70,7 @@ class BaseNode(ABC):
             self.logger.info(f"--- {self.name} 完成 ---")
             return result
         except ImportProcessError:
-            # 已经是自定义异常，直接抛出
+            # すでにカスタム例外なのでそのまま送出する
             raise
         except Exception as e:
             self.logger.error(f"{self.name} 执行失败: {e}")
@@ -83,25 +83,25 @@ class BaseNode(ABC):
     @abstractmethod
     def process(self, state: T) -> T:
         """
-        节点核心处理逻辑
+        ノードのコア処理ロジック
 
-        子类必须实现此方法。
+        サブクラスはこのメソッドを必ず実装する。
 
         Args:
-            state: 图状态字典
+            state: グラフの状態辞書
 
         Returns:
-            更新后的状态字典
+            更新後の状態辞書
         """
         pass
 
     def log_step(self, step_name: str, message: str = ""):
         """
-        记录步骤日志
+        ステップログを記録する
 
         Args:
-            step_name: 步骤名称
-            message: 附加信息
+            step_name: ステップ名
+            message: 補足情報
         """
         log_msg = f"[{step_name}]"
         if message:
@@ -110,13 +110,13 @@ class BaseNode(ABC):
 
 
 
-# 配置日志格式
+# ログフォーマットを設定する
 def setup_logging(level: int = logging.INFO):
     """
-    配置导入流程日志
+    インポート処理のログを設定する
 
     Args:
-        level: 日志级别
+        level: ログレベル
     """
     logging.basicConfig(
         level=level,

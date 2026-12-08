@@ -2,17 +2,17 @@
 # !/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-服务连接测试脚本
+サービス接続テストスクリプト
 """
 import os
 from dotenv import load_dotenv
 
-# 加载环境变量
+# 環境変数を読み込む
 load_dotenv()
 
 
 def test_milvus():
-    """测试 Milvus 连接"""
+    """Milvus 接続をテストする"""
     print("测试 Milvus 连接...")
     try:
         from pymilvus import MilvusClient, utility
@@ -28,7 +28,7 @@ def test_milvus():
 
 
 def test_neo4j():
-    """测试 Neo4j 连接"""
+    """Neo4j 接続をテストする"""
     print("测试 Neo4j 连接...")
     try:
         from neo4j import GraphDatabase
@@ -51,7 +51,7 @@ def test_neo4j():
 
 
 def test_mongodb():
-    """测试 MongoDB 连接"""
+    """MongoDB 接続をテストする"""
     print("测试 MongoDB 连接...")
     try:
         from pymongo import MongoClient
@@ -59,7 +59,7 @@ def test_mongodb():
             os.getenv("MONGO_URL", "mongodb://localhost:27017"),
             serverSelectionTimeoutMS=5000
         )
-        # 触发实际连接
+        # 実際の接続を発火させる
         client.admin.command('ping')
         db_names = client.list_database_names()
         print(f"  ✓ MongoDB 连接成功，数据库列表: {db_names}")
@@ -71,7 +71,7 @@ def test_mongodb():
 
 
 def test_minio():
-    """测试 MinIO 连接"""
+    """MinIO 接続をテストする"""
     print("测试 MinIO 连接...")
     try:
         from minio import Minio

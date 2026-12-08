@@ -7,3 +7,4 @@ docker/neo4j
 docker/standalone
 .env
 model/*
+out

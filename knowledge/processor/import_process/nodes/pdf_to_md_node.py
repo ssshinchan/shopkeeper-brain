@@ -27,12 +27,12 @@ class PdfToMdNode(BaseNode):
 
         process = subprocess.Popen(
             args=["mineru-kit", "parse", str(pdf_path), "-o", str(file_dir)],
-            stdout=subprocess.PIPE,  # 获取命令的日志输出
-            # stderr=subprocess.PIPE,  # 获取命令的错误输出
-            text=True,  # 获取命令的输出为文本
-            encoding="utf-8",  # 设置编码格式
-            errors="replace",  # 忽略编码错误
-            bufsize=1,  # 设置缓冲区大小(设置为1可以一行一行输出)
+            stdout=subprocess.PIPE,  # コマンドのログ出力を取得する
+            # stderr=subprocess.PIPE,  # コマンドのエラー出力を取得する
+            text=True,  # コマンドの出力をテキストとして取得する
+            encoding="utf-8",  # エンコード形式を設定する
+            errors="replace",  # エンコードエラーを無視する
+            bufsize=1,  # バッファサイズを設定する（1 にすると 1 行ずつ出力できる）
         )
 
         for line in process.stdout:

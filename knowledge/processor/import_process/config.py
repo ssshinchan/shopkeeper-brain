@@ -1,7 +1,7 @@
 """
-导入流程配置管理模块
+インポート処理設定管理モジュール
 
-集中管理所有配置项，支持环境变量覆盖
+すべての設定項目を一元管理し、環境変数による上書きをサポートする
 """
 
 from dataclasses import dataclass, field
@@ -14,21 +14,21 @@ load_dotenv()
 
 @dataclass
 class ImportConfig:
-    """导入流程配置"""
+    """インポート処理の設定"""
 
-    # ==================== 文档处理配置 ====================
-    max_content_length: int = 1000  # 切片最大长度
-    img_content_length: int = 200  # 图片上下文最大长度
-    min_content_length: int = 500  # 合并短内容的最小长度
-    overlap_sentences: int = 1  # 句子级切分时的重叠句数
-    item_name_chunk_k: int = 3  # 商品名识别时使用的切片数量
-    item_name_chunk_size: int = 2500  # 商品名识别时使用的切片内容长度
+    # ==================== 文書処理設定 ====================
+    max_content_length: int = 1000  # チャンクの最大長
+    img_content_length: int = 200  # 画像コンテキストの最大長
+    min_content_length: int = 500  # 短い内容を結合する最小長
+    overlap_sentences: int = 1  # 文単位分割時のオーバーラップ文数
+    item_name_chunk_k: int = 3  # 商品名識別に使用するチャンク数
+    item_name_chunk_size: int = 2500  # 商品名識別に使用するチャンク内容長
 
     image_extensions: Set[str] = field(
         default_factory=lambda: {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"}
     )
 
-    # ==================== LLM 配置 ====================
+    # ==================== LLM 設定 ====================
     openai_api_base: str = field(
         default_factory=lambda: os.getenv("OPENAI_API_BASE", "")
     )
@@ -45,7 +45,7 @@ class ImportConfig:
         default_factory=lambda: os.getenv("MODEL", "")
     )
 
-    # ==================== Milvus 配置 ====================
+    # ==================== Milvus 設定 ====================
     milvus_url: str = field(
         default_factory=lambda: os.getenv("MILVUS_URL", "")
     )
@@ -59,7 +59,7 @@ class ImportConfig:
         default_factory=lambda: os.getenv("ENTITY_NAME_COLLECTION", "")
     )
 
-    # ==================== Neo4j 配置 ====================
+    # ==================== Neo4j 設定 ====================
     neo4j_uri: str = field(
         default_factory=lambda: os.getenv("NEO4J_URI", "")
     )
@@ -74,7 +74,7 @@ class ImportConfig:
     )
 
 
-    # ==================== MinIO 配置 ====================
+    # ==================== MinIO 設定 ====================
     minio_endpoint: str = field(
         default_factory=lambda: os.getenv("MINIO_ENDPOINT", "")
     )
@@ -89,18 +89,18 @@ class ImportConfig:
     )
     minio_secure: bool = False
 
-    # ==================== 向量配置 ====================
+    # ==================== ベクトル設定 ====================
     embedding_dim: int = field(
         default_factory=lambda: int(os.getenv("EMBEDDING_DIM", "1024"))
     )
-    embedding_batch_size: int = 8  # 修改
+    embedding_batch_size: int = 8  # 変更
 
-    # ==================== 速率限制 ====================
-    requests_per_minute: int = 15  # 图片总结 API 速率限制
+    # ==================== レート制限 ====================
+    requests_per_minute: int = 15  # 画像要約 API のレート制限
 
     @classmethod
     def from_env(cls) -> "ImportConfig":
-        """从环境变量加载配置"""
+        """環境変数から設定を読み込む"""
         return cls()
 
     # http://192.168.200.130:9000/
@@ -109,12 +109,12 @@ class ImportConfig:
         return base_protocol + f"{self.minio_endpoint}"
 
 
-# ==================== 全局单例 ====================
+# ==================== グローバルシングルトン ====================
 _config: Optional[ImportConfig] = None
 
 
 def get_config() -> ImportConfig:
-    """获取配置单例"""
+    """設定のシングルトンを取得する"""
     global _config
     if _config is None:
         _config = ImportConfig.from_env()

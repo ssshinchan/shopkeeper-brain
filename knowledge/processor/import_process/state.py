@@ -1,10 +1,10 @@
 """
 
-导入流程状态类型定义
+インポート処理の状態型定義
 
 
 
-定义完整的状态结构和辅助函数
+完全な状態構造と補助関数を定義する
 
 """
 
@@ -18,47 +18,47 @@ class ImportGraphState(TypedDict, total=False):
 
     """
 
-    导入流程图状态
+    インポート処理グラフの状態
 
 
 
-    包含整个导入流程中传递的所有数据
+    インポート処理全体を通じて受け渡されるすべてのデータを含む
 
     """
 
-    # ==================== 任务标识 ====================
+    # ==================== タスク識別子 ====================
 
-    task_id: str  # 任务 ID，用于任务追踪(web交互的时候用到，实时看到节点的处理日志)
+    task_id: str  # タスク ID。タスク追跡用（Web 連携時に使用し、ノードの処理ログをリアルタイムに確認できる）
 
-    # ==================== 控制标志 ====================
+    # ==================== 制御フラグ ====================
 
-    is_md_read_enabled: bool  # 是否启用 MD 读取
+    is_md_read_enabled: bool  # MD 読み込みを有効にするか
 
-    is_pdf_read_enabled: bool  # 是否启用 PDF 读取
+    is_pdf_read_enabled: bool  # PDF 読み込みを有効にするか
 
-    # ==================== 路径信息 ====================
+    # ==================== パス情報 ====================
 
-    import_file_path: str  # 导入文件路径
+    import_file_path: str  # インポートファイルのパス
 
-    file_dir: str  # 导入(出)文件目录
+    file_dir: str  # インポート(出力)ファイルのディレクトリ
 
-    pdf_path: str  # PDF 文件路径
+    pdf_path: str  # PDF ファイルのパス
 
-    md_path: str  # 转换后Markdown 文件路径
+    md_path: str  # 変換後の Markdown ファイルのパス
 
-    # ==================== 文件信息 ====================
+    # ==================== ファイル情報 ====================
 
-    file_title: str  # 文件标题（不含扩展名）
+    file_title: str  # ファイルタイトル（拡張子なし）
 
-    item_name: str  # 识别出的商品/产品名称(方便程序员用)
+    item_name: str  # 識別された商品/製品名（開発者向け）
 
-    # ==================== 处理中间数据 ====================
+    # ==================== 処理中間データ ====================
 
-    md_content: str  # Markdown 文档内容
+    md_content: str  # Markdown ドキュメントの内容
 
-    chunks: List  # 文档切片列表
+    chunks: List  # ドキュメントチャンクのリスト
 
-    # ==================== 默认状态 ====================
+    # ==================== デフォルト状態 ====================
 
 
 
@@ -92,13 +92,13 @@ GRAPH_DEFAULT_STATE: ImportGraphState = {
 
 def create_default_state(**overrides) -> ImportGraphState:
     """
-    创建默认状态，支持覆盖
+    デフォルト状態を作成する。フィールドの上書きをサポートする
 
     Args:
-        **overrides: 要覆盖的字段
+        **overrides: 上書きするフィールド
 
     Returns:
-        新的状态实例
+        新しい状態インスタンス
 
     Examples:
         >>> state = create_default_state(task_id="task_001", local_file_path="doc.pdf")
@@ -110,9 +110,9 @@ def create_default_state(**overrides) -> ImportGraphState:
 
 def get_default_state() -> ImportGraphState:
     """
-    获取默认状态副本
+    デフォルト状態のコピーを取得する
 
     Returns:
-        状态副本（避免全局污染）
+        状態のコピー（グローバル状態の汚染を防ぐ）
     """
     return copy.deepcopy(GRAPH_DEFAULT_STATE)

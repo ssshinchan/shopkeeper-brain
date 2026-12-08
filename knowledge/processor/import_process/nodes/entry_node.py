@@ -7,9 +7,9 @@ from processor.import_process.exceptions import StateFieldError
 
 
 class EntryNode(BaseNode):
-    '''
-    入口节点
-    '''
+    """
+    エントリーノード
+    """
 
     name = "entry_node"
 
@@ -31,6 +31,7 @@ class EntryNode(BaseNode):
             state["pdf_path"] = str(path)
         elif path.suffix.lower() == ".md":
             state["is_md_read_enabled"] = True
+            state["md_path"] = str(path)
         else:
             raise StateFieldError(message="文件格式不支持", field_name="import_file_path", node_name=self.name)
 

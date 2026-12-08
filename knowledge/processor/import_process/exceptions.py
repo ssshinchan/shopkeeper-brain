@@ -1,12 +1,12 @@
 """
-导入流程自定义异常类
+インポート処理のカスタム例外クラス
 
-统一错误处理，提供更清晰的错误信息
+統一されたエラーハンドリングを行い、より明確なエラー情報を提供する
 """
 
 
 class ImportProcessError(Exception):
-    """导入流程基础异常"""
+    """インポート処理の基底例外"""
 
     def __init__(self, message: str, node_name: str = "", cause: Exception = None):
         self.node_name = node_name
@@ -25,13 +25,13 @@ class ImportProcessError(Exception):
 
 
 class StateFieldError(ImportProcessError):
-    """状态字段错误。
+    """状態フィールドのエラー。
 
-    从 state 中获取必需字段缺失、为空或类型不符时抛出。
+    state から必須フィールドを取得する際に、欠落・空・型不一致の場合に送出される。
 
     Attributes:
-        field_name: 缺失或无效的字段名称。
-        expected_type: 期望的字段类型（可选）。
+        field_name: 欠落または無効なフィールド名。
+        expected_type: 期待されるフィールド型（任意）。
     """
 
     def __init__(
@@ -52,58 +52,58 @@ class StateFieldError(ImportProcessError):
 
 
 class ConfigurationError(ImportProcessError):
-    """配置错误：环境变量缺失或配置值无效"""
+    """設定エラー：環境変数の欠落、または設定値が無効"""
     pass
 
 
 class FileProcessingError(ImportProcessError):
-    """文件处理错误：文件不存在、格式错误、读写失败"""
+    """ファイル処理エラー：ファイルが存在しない、形式不正、読み書き失敗"""
     pass
 
 
 class PdfConversionError(FileProcessingError):
-    """PDF 转换错误：MinerU 转换失败"""
+    """PDF 変換エラー：MinerU の変換失敗"""
     pass
 
 
 class ImageProcessingError(FileProcessingError):
-    """图片处理错误：图片总结、上传失败"""
+    """画像処理エラー：画像要約、アップロードの失敗"""
     pass
 
 
 class DocumentSplitError(ImportProcessError):
-    """文档切分错误：切分逻辑异常"""
+    """文書分割エラー：分割ロジックの異常"""
     pass
 
 
 class EmbeddingError(ImportProcessError):
-    """向量化错误：模型调用失败、向量生成异常"""
+    """ベクトル化エラー：モデル呼び出しの失敗、ベクトル生成の異常"""
     pass
 
 
 class LLMError(ImportProcessError):
-    """LLM 调用错误：API 调用失败、响应解析失败"""
+    """LLM 呼び出しエラー：API 呼び出しの失敗、レスポンス解析の失敗"""
     pass
 
 
 class StorageError(ImportProcessError):
-    """存储错误：数据库操作失败"""
+    """ストレージエラー：データベース操作の失敗"""
     pass
 
 
 class MilvusError(StorageError):
-    """Milvus 存储错误"""
+    """Milvus ストレージエラー"""
     pass
 
 class Neo4jError(StorageError):
-    """Neo4j 存储错误"""
+    """Neo4j ストレージエラー"""
     pass
 
 class MinioError(StorageError):
-    """MinIO 存储错误"""
+    """MinIO ストレージエラー"""
     pass
 
 
 class ValidationError(ImportProcessError):
-    """数据验证错误：输入数据不符合预期"""
+    """データ検証エラー：入力データが想定どおりでない"""
     pass
