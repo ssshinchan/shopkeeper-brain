@@ -3,6 +3,8 @@ import hashlib
 import io
 import logging
 import re
+import time
+from collections import deque
 from pathlib import Path
 
 from processor.import_process.base import BaseNode, setup_logging
@@ -149,7 +151,10 @@ class MdImgNode(BaseNode):
 
     def _generate_image_summary(self, image_dict: dict) -> dict:
         image_summary_dict = {}
+        timestamps = deque()
+
         for image_base64, (context_title, previous_context, following_context) in image_dict.items():
+            self._throttle_summary_request(timestamps, max_requests=5, time_window=30)
             create = AIClients.get_vlm_client().chat.completions.create(
                 model=self.config.vl_model,
                 messages=[
@@ -177,6 +182,25 @@ class MdImgNode(BaseNode):
             image_summary_dict[image_base64] = create.choices[0].message.content
 
         return image_summary_dict
+
+    def _throttle_summary_request(self, timestamps: deque, max_requests: int, time_window: int = 30) -> None:
+        """
+        画像要約リクエストのスロットリングを行う。
+        Args:
+            timestamps: リクエストのタイムスタンプを保持する deque。
+            max_requests: 指定された時間内で許可される最大リクエスト数。
+            time_window: 時間ウィンドウ（秒単位）。
+        """
+        current_time = time.monotonic()
+        while timestamps and current_time - timestamps[0] > time_window:
+            timestamps.popleft()
+
+        if len(timestamps) >= max_requests:
+            sleep_time = time_window - (current_time - timestamps[0])
+            self.logger.info(f"Throttling requests. Sleeping for {sleep_time:.2f} seconds.")
+            time.sleep(sleep_time)
+
+        timestamps.append(time.monotonic())
 
     def _upload_img_and_update_md_content(
             self, md_path: Path,
@@ -215,6 +239,6 @@ if __name__ == "__main__":
     setup_logging(logging.DEBUG)
     node = MdImgNode()
     state = ImportGraphState({
-        "md_path": r"D:\programming\code\shopkeeper_brain\knowledge\processor\import_process\import_files\万用表RS-12的使用.md"})
+        "md_path": r"D:\programming\code\shopkeeper_brain\out\万用表RS-12的使用.md"})
     state = node.process(state)
     print(state)
