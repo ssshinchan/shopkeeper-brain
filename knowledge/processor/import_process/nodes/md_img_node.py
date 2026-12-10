@@ -185,7 +185,7 @@ class MdImgNode(BaseNode):
 
     def _throttle_summary_request(self, timestamps: deque, max_requests: int, time_window: int = 30) -> None:
         """
-        画像要約リクエストのスロットリングを行う。
+        画像要約リクエストのスロットリングを行う。(スライディングウィンドウアルゴリズム)
         Args:
             timestamps: リクエストのタイムスタンプを保持する deque。
             max_requests: 指定された時間内で許可される最大リクエスト数。
@@ -238,7 +238,8 @@ class MdImgNode(BaseNode):
 if __name__ == "__main__":
     setup_logging(logging.DEBUG)
     node = MdImgNode()
-    state = ImportGraphState({
-        "md_path": r"D:\programming\code\shopkeeper_brain\out\万用表RS-12的使用.md"})
+    state: ImportGraphState = {
+        "md_path": r"D:\programming\code\shopkeeper_brain\out\万用表RS-12的使用.md"
+    }
     state = node.process(state)
     print(state)
