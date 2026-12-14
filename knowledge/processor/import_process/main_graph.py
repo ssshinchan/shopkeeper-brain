@@ -5,6 +5,7 @@ from langgraph.constants import START, END
 from langgraph.graph import StateGraph
 
 from processor.import_process.base import setup_logging
+from processor.import_process.nodes.document_spliter_node import DocumentSpliterNode
 from processor.import_process.nodes.entry_node import EntryNode
 from processor.import_process.nodes.md_img_node import MdImgNode
 from processor.import_process.nodes.pdf_to_md_node import PdfToMdNode
@@ -26,6 +27,7 @@ def create_main_graph() -> StateGraph:
     entry_node = EntryNode()
     pdf_to_md_node = PdfToMdNode()
     md_img_node = MdImgNode()
+    document_spliter_node = DocumentSpliterNode()
     graph.add_node(entry_node.name, entry_node)
     graph.add_node(pdf_to_md_node.name, pdf_to_md_node)
     graph.add_node(md_img_node.name, md_img_node)
@@ -37,6 +39,7 @@ def create_main_graph() -> StateGraph:
         "unsupported": END
     })
     graph.add_edge(pdf_to_md_node.name, md_img_node.name)
+    graph.add_edge(md_img_node.name, document_spliter_node.name)
 
     return graph.compile()
 

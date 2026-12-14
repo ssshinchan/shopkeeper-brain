@@ -16,8 +16,29 @@ class DocumentSpliterNode(BaseNode):
 
         sections = self._split_by_headings(md_content, file_title)
         final_sections = self._split_and_merge_sections(sections)
+        chunks = self._assmble_chunks(final_sections)
+        self._log_summary(md_content, final_sections)
+
+        state["chunks"] = chunks
 
         return state
+
+    def _assmble_chunks(self, final_sections):
+        chunks = []
+
+        for section in final_sections:
+            chunk = {
+                "file_title": section.get("file_title"),
+                "parent_title": section.get("parent_title"),
+                "title": section.get("title"),
+                "content": f"{section.get('title', '')}\n\n{section.get('body', '')}",
+            }
+            if "part" in section:
+                chunk["part"] = section.get("part")
+
+            chunks.append(chunk)
+
+        return chunks
 
     def _split_and_merge_sections(self, sections: List[dict]) -> List[dict]:
         # 1.切分sections
@@ -28,6 +49,63 @@ class DocumentSpliterNode(BaseNode):
 
         # 3.返回切分合并后的sections
         return final_sections
+
+    def _merge_short_sections(self, sections: List[dict]) -> List[dict]:
+        """
+        贪心累加算法：判断连续的两个section是否为同源（副标题相同），如果同源且上一个section的body长度还不到最小值，则让上面一个section吃掉下一个section
+        Args:
+            current_sections:
+            min_content_length:
+
+        Returns:
+        """
+        min_content_length = self.config.min_content_length
+
+        # 1.判断上一步处理完的sections是否为空，若为空则返回空列表
+        if not sections:
+            return []
+
+        # 2.使用贪心累加算法对同源的section进行合并
+        # 2.1 定义final_sections列表，存放合并后的section
+        final_sections = []
+        # 2.2 定义current_section变量，存放第一个section
+        current_section = sections[0]
+
+        # 2.3 从第二个开始依次遍历sections，采用贪心累加算法进行section合并
+        for i in range(1, len(sections)):
+            next_section = sections[i]
+            # 判断当前section和下一个section是否为同源
+            # 如果同源且当前section的body长度小于最小长度，则将下一个section的body添加到当前section的body中
+            if current_section["parent_title"] == next_section["parent_title"] and len(
+                    current_section["body"]) < min_content_length:
+                # 合并 section的body
+                current_section["body"] = f"{current_section.get("body", "")}\n\n{next_section.get("body", "")}"
+                # 标题回退为父标题
+                current_section["title"] = current_section.get("parent_title", current_section.get("title", ""))
+                # 更新 part 编号
+                if "part" in next_section:
+                    current_section["part"] = next_section["part"]
+            # 如果不是同源，或者当前section的body长度不小于最小长度
+            else:
+                # 则将当前current_section添加到final_sections中
+                final_sections.append(current_section)
+                # 且current_section更新为下一个section
+                current_section = next_section
+        # 2.4 添加最后一个section
+        final_sections.append(current_section)
+
+        # 3.为相同的父标题的多个section进行part编号
+        part_counter = {}
+        result = []
+        for section in final_sections:
+            if "part" in section:
+                parent_title = section.get("parent_title")
+                part_counter[parent_title] = part_counter.get(parent_title, 0) + 1
+                section["part"] = f"{part_counter[parent_title]}"
+            result.append(section)
+
+        # 4.返回处理后的section列表
+        return result
 
     def _split_long_sections(self, sections: List[dict]) -> List[dict]:
         max_content_length = self.config.max_content_length
@@ -147,6 +225,19 @@ class DocumentSpliterNode(BaseNode):
         # 6.返回文档列表和是否有标题的bool值
         return sections
 
+    def _log_summary(self, raw_content, sections):
+        lines_count = raw_content.count("\n") + 1
+        self.logger.info(f"原文档行数: {lines_count}")
+        self.logger.info(f"最终切分章节数: {len(sections)}")
+        self.logger.info(f"最大切片长度: {self.config.max_content_length}")
+
+        if sections:
+            self.logger.info("章节预览:")
+            for i, sec in enumerate(sections[:5]):
+                title = sec.get("title", "")[:50]
+                self.logger.info(f"  {i + 1}. {title}...")
+            if len(sections) > 5:
+                self.logger.info(f"  ... 还有 {len(sections) - 5} 个章节")
 
 if __name__ == "__main__":
     state: ImportGraphState = {
