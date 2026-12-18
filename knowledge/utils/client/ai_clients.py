@@ -91,7 +91,7 @@ class AIClients(BaseClientManager):
 
     # ── BGE-M3 埋め込みモデルクライアント ──
     @classmethod
-    def get_bge_m3_client(cls):
+    def get_bge_m3_client(cls) -> BGEM3EmbeddingFunction:
         return cls._get_or_create("_bge_m3_client", cls._bge_m3_lock, cls._create_bge_m3_client)
 
     @classmethod

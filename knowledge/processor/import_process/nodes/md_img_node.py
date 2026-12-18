@@ -2,6 +2,7 @@ import base64
 import hashlib
 import io
 import logging
+import os
 import re
 import time
 from collections import deque
@@ -217,7 +218,7 @@ class MdImgNode(BaseNode):
             新しい画像 URL で更新された Markdown 内容。
 
         """
-        for image_base64 in image_summary_dict:
+        for image_base64, image_summary in image_summary_dict.items():
             image_bytes = base64.b64decode(image_base64)
             image_filename = hashlib.sha256(image_bytes).hexdigest()
             StorageClients.get_minio_client().put_object(
@@ -230,7 +231,8 @@ class MdImgNode(BaseNode):
             image_url = f"{self.config.minio_endpoint}/{self.config.minio_bucket}/{md_path.stem}/{image_filename}.jpg"
             self.logger.info(f"Uploaded image to MinIO: {image_url}")
 
-            md_content = md_content.replace(f"data:image/jpeg;base64,{image_base64}", image_url)
+            md_content = md_content.replace(f"![](data:image/jpeg;base64,{image_base64})",
+                                            f"![{image_summary}]({image_url})")
 
         return md_content
 
@@ -239,7 +241,9 @@ if __name__ == "__main__":
     setup_logging(logging.DEBUG)
     node = MdImgNode()
     state: ImportGraphState = {
-        "md_path": r"D:\programming\code\shopkeeper_brain\out\万用表RS-12的使用.md"
+        "md_path": os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "out", "万用表RS-12的使用.md")
+        )
     }
     state = node.process(state)
     print(state)
