@@ -1,11 +1,13 @@
 # -*-coding:utf-8 -*-
 import json
 import logging
+import os
 import subprocess
 import time
 
 from path import Path
 
+from core.paths import KNOWLEDGE_ROOT
 from processor.import_process.base import BaseNode, setup_logging
 from processor.import_process.exceptions import PdfConversionError
 from processor.import_process.state import ImportGraphState
@@ -61,8 +63,9 @@ class PdfToMdNode(BaseNode):
 if __name__ == "__main__":
     setup_logging(logging.DEBUG)
     state = {
-        "file_dir": r"D:\programming\code\shopkeeper_brain\knowledge\processor\import_process\import_files",
-        "pdf_path": r"D:\programming\code\shopkeeper_brain\knowledge\processor\import_process\import_files\万用表RS-12的使用.pdf"
+        "file_dir": os.path.join(KNOWLEDGE_ROOT, "processor", "import_process", "import_files"),
+        "pdf_path": os.path.join(KNOWLEDGE_ROOT, "processor", "import_process", "import_files",
+                                 "万用表RS-12的使用.pdf")
     }
     pdf_to_md_node = PdfToMdNode()
     result = pdf_to_md_node.process(state)

@@ -5,6 +5,7 @@ import os
 from langgraph.constants import START, END
 from langgraph.graph import StateGraph
 
+from core.paths import KNOWLEDGE_ROOT
 from processor.import_process.base import setup_logging
 from processor.import_process.nodes.document_spliter_node import DocumentSpliterNode
 from processor.import_process.nodes.embedding_chunks_node import EmbeddingChunksNode
@@ -62,10 +63,11 @@ def create_main_graph():
 if __name__ == "__main__":
     setup_logging(logging.DEBUG)
     graph = create_main_graph()
-    base_dir: str = os.path.dirname(os.path.abspath(__file__))
-    import_file_path: str = os.path.join(base_dir, "import_files", "万用表RS-12的使用.pdf")
-    # import_file_path: str = os.path.join(base_dir, "..", "..", "..", "out", "万用表RS-12的使用.md")
-    file_dir: str = os.path.abspath(os.path.join(base_dir, "..", "..", "..", "out"))
+    import_file_path: str = os.path.join(
+        KNOWLEDGE_ROOT, "processor", "import_process", "import_files", "万用表RS-12的使用.pdf"
+    )
+    # import_file_path: str = os.path.join(KNOWLEDGE_ROOT, "..", "out", "万用表RS-12的使用.md")
+    file_dir: str = os.path.abspath(os.path.join(KNOWLEDGE_ROOT, "..", "out"))
     state = create_default_state(
         import_file_path=import_file_path,
         file_dir=file_dir

@@ -8,6 +8,7 @@ import time
 from collections import deque
 from pathlib import Path
 
+from core.paths import KNOWLEDGE_ROOT
 from processor.import_process.base import BaseNode, setup_logging
 from processor.import_process.exceptions import ImageProcessingError
 from processor.import_process.state import ImportGraphState
@@ -242,7 +243,7 @@ if __name__ == "__main__":
     node = MdImgNode()
     state: ImportGraphState = {
         "md_path": os.path.abspath(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "out", "万用表RS-12的使用.md")
+            os.path.join(KNOWLEDGE_ROOT, "..", "out", "万用表RS-12的使用.md")
         )
     }
     state = node.process(state)

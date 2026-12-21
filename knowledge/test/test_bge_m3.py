@@ -1,10 +1,13 @@
 # -*-coding:utf-8 -*-
 import os
+
 from modelscope import snapshot_download
 
-# 相对于本文件目录：knowledge/test -> ../../model/BAAI/bge-m3
+from core.paths import KNOWLEDGE_ROOT
+
+# 相对于 knowledge 目录：../model/BAAI/bge-m3
 model_dir: str = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "model", "BAAI", "bge-m3")
+    os.path.join(KNOWLEDGE_ROOT, "..", "model", "BAAI", "bge-m3")
 )
 
 local_dir: str = snapshot_download(

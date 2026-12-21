@@ -11,3 +11,5 @@ neo4j==6.4.1                   # Neo4j 图数据库驱动
 pymongo==4.20.2                # MongoDB 驱动
 mineru[all]==4.3.0             # PDF 解析工具
 openai-agents==0.20.0          # OpenAI Agent 框架
+fastapi==0.165.1               # Web API 框架
+uvicorn==0.55.0                # ASGI 服务器
