@@ -12,4 +12,4 @@ class TaskStatusResponse(BaseModel):
     status: str = Field(..., description="Current status of the task")
     done_list: list[str] = Field(..., description="List of completed tasks")
     running_list: list[str] = Field(..., description="List of tasks currently running")
-    duration: float = Field(..., description="Duration of the task in seconds")
+    durations: dict[str, float] = Field(..., description="Duration of the task in seconds")

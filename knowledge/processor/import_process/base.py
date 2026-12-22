@@ -3,13 +3,15 @@
 
 統一されたノードインターフェース仕様を定義し、共通機能を提供する
 """
-
+import time
 from abc import ABC, abstractmethod
 from typing import TypeVar, Optional
 import logging
 
 from knowledge.processor.import_process.config import ImportConfig, get_config
 from knowledge.processor.import_process.exceptions import ImportProcessError
+from utils.task_util import add_running_task, add_done_task, add_node_duration
+
 T = TypeVar("T")  # 汎用の状態型
 
 
@@ -64,10 +66,17 @@ class BaseNode(ABC):
 
         self.logger.info(f"--- {self.name} 开始 ---")
 
-
         try:
+            task_id = state.get("task_id")
+            start_time = time.time()
+            add_running_task(task_id, self.name)
+
             result = self.process(state)
             self.logger.info(f"--- {self.name} 完成 ---")
+
+            add_done_task(task_id, self.name)
+            add_node_duration(task_id, self.name, time.time() - start_time)
+
             return result
         except ImportProcessError:
             # すでにカスタム例外なのでそのまま送出する
@@ -107,7 +116,6 @@ class BaseNode(ABC):
         if message:
             log_msg += f" {message}"
         self.logger.info(log_msg)
-
 
 
 # ログフォーマットを設定する

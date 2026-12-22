@@ -395,6 +395,15 @@
             animation: step-pulse 1.2s ease-in-out infinite;
         }
 
+        .task-step.is-failed .task-step-bar {
+            background: #e0564f;
+        }
+
+        .task-step.is-failed .task-step-label {
+            color: #b3392f;
+            font-weight: 600;
+        }
+
         .task-step.is-running .task-step-label {
             color: var(--primary);
             font-weight: 600;
@@ -642,16 +651,16 @@
 
     /**
      * 导入流程步骤，node 与后端节点名保持一致
-     * @type {{ node: string, label: string }[]}
+     * @type {{ node: string, label: string, aliases: string[] }[]}
      */
     const FLOW_STEPS = [
-        { node: 'entry_node', label: '入口检测' },
-        { node: 'pdf_to_md_node', label: 'PDF 转MD' },
-        { node: 'md_img_node', label: '图片处理' },
-        { node: 'document_spliter_node', label: '文档切分' },
-        { node: 'item_name_recognition_node', label: '商品名识别' },
-        { node: 'embedding_chunks_node', label: '向量嵌入' },
-        { node: 'milvus_import_node', label: '写入 Milvus' },
+        { node: 'entry_node', label: '入口检测', aliases: ['检查文件'] },
+        { node: 'pdf_to_md_node', label: 'PDF 转MD', aliases: ['PDF转Markdown'] },
+        { node: 'md_img_node', label: '图片处理', aliases: ['Markdown图片处理'] },
+        { node: 'document_spliter_node', label: '文档切分', aliases: ['文档切分'] },
+        { node: 'item_name_recognition_node', label: '商品名识别', aliases: ['主体名称识别'] },
+        { node: 'embedding_chunks_node', label: '向量嵌入', aliases: ['向量生成'] },
+        { node: 'milvus_import_node', label: '写入 Milvus', aliases: ['导入向量数据库'] },
     ];
 
     /* ==================== 元素引用 ==================== */
@@ -670,6 +679,7 @@
     /**
      * @typedef {Object} FlowStepView
      * @property {string} node
+     * @property {string[]} aliases
      * @property {HTMLElement} element
      * @property {HTMLElement} bar
      * @property {HTMLElement} label
@@ -710,7 +720,7 @@
      * @property {string} status
      * @property {string[]} done_list
      * @property {string[]} running_list
-     * @property {number} duration
+     * @property {Record<string, number>} durations
      */
 
     /* ==================== 拖拽 / 选择文件 ==================== */
@@ -849,7 +859,7 @@
         /** @type {HTMLElement} */
         const pill = document.createElement('span');
         pill.className = 'status-pill status-pill--uploading';
-        pill.textContent = '上传中';
+            pill.textContent = '上传中';
 
         head.append(icon, info, pill);
 
@@ -858,7 +868,7 @@
         stepsWrap.className = 'task-steps';
 
         /** @type {FlowStepView[]} */
-        const steps = FLOW_STEPS.map(({ node, label }) => {
+        const steps = FLOW_STEPS.map(({ node, label, aliases }) => {
             /** @type {HTMLElement} */
             const stepEl = document.createElement('div');
             stepEl.className = 'task-step';
@@ -876,7 +886,7 @@
             stepEl.append(bar, labelEl);
             stepsWrap.append(stepEl);
 
-            return { node, element: stepEl, bar, label: labelEl };
+            return { node, aliases, element: stepEl, bar, label: labelEl };
         });
 
         /** @type {HTMLElement} */
@@ -941,7 +951,7 @@
                 task.card.link.hidden = false;
             }
 
-            setTaskState(task, 'uploaded', '已上传');
+            setTaskState(task, 'running', '已上传');
             schedulePoll(task);
         } catch (error) {
             setTaskState(task, 'failed', '上传失败');
@@ -1020,12 +1030,14 @@
         /** @type {string} */
         const statusText = String(status.status || '').toLowerCase();
         /** @type {number} */
-        const duration = typeof status.duration === 'number' ? status.duration : 0;
+        const duration = status.durations && typeof status.durations === 'object'
+            ? Object.values(status.durations).reduce((total, value) => total + (typeof value === 'number' ? value : 0), 0)
+            : 0;
 
         updateSteps(task, doneList, runningList);
         task.card.duration.textContent = duration > 0 ? `耗时 ${duration.toFixed(1)}s` : '';
 
-        if (SUCCESS_STATUSES.includes(statusText) || doneList.length >= FLOW_STEPS.length) {
+        if (SUCCESS_STATUSES.includes(statusText)) {
             task.finished = true;
             markAllStepsDone(task);
             setTaskState(task, 'success', '导入完成');
@@ -1051,11 +1063,16 @@
     function updateSteps(task, doneList, runningList) {
         task.steps.forEach((step) => {
             /** @type {boolean} */
-            const isDone = doneList.includes(step.node);
+            const matchesDone = doneList.includes(step.node) || step.aliases.some((alias) => doneList.includes(alias));
             /** @type {boolean} */
-            const isRunning = !isDone && runningList.includes(step.node);
+            const matchesRunning = runningList.includes(step.node) || step.aliases.some((alias) => runningList.includes(alias));
+            /** @type {boolean} */
+            const isDone = matchesDone;
+            /** @type {boolean} */
+            const isRunning = !isDone && matchesRunning;
             step.element.classList.toggle('is-done', isDone);
             step.element.classList.toggle('is-running', isRunning);
+            step.element.classList.remove('is-failed');
         });
     }
 
