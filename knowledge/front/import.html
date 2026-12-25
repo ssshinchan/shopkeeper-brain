@@ -3,1164 +3,657 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>掌柜智库 · 知识库文件导入</title>
+    <title>文件导入服务</title>
     <style>
-        :root {
-            --bg: #eef2f8;
-            --card: #ffffff;
-            --line: #e6ebf3;
-            --primary: #1f66c8;
-            --primary-bright: #2f7ce0;
-            --text: #1f3556;
-            --text-sub: #7d8b9e;
-            --text-muted: #9aa7b8;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --shadow-card: 0 12px 32px rgba(23, 58, 102, 0.08), 0 2px 6px rgba(23, 58, 102, 0.04);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
         body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
             min-height: 100vh;
-            padding: 40px 32px 56px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            color: var(--text);
-            background: radial-gradient(900px 520px at 10% 0%, rgba(47, 124, 224, 0.06), transparent 60%),
-            radial-gradient(900px 520px at 92% 6%, rgba(47, 124, 224, 0.05), transparent 60%),
-            var(--bg);
-            -webkit-font-smoothing: antialiased;
+            /* 科技感背景 */
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 85% 30%, rgba(129, 140, 248, 0.08) 0%, transparent 50%),
+            linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
         }
 
-        .page {
-            max-width: 1180px;
-            margin: 0 auto;
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            color: #e2e8f0;
         }
 
-        /* ---------- 顶部品牌 ---------- */
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 28px;
-        }
-
-        .brand-logo {
-            width: 52px;
-            height: 52px;
-            border-radius: 13px;
-            background: linear-gradient(145deg, #2f7ce0, #1c5cbb);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 18px rgba(31, 102, 200, 0.28);
-            flex-shrink: 0;
-        }
-
-        .brand-title {
-            margin: 0;
-            font-size: 23px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: #173a66;
-        }
-
-        .brand-sub {
-            margin: 5px 0 0;
-            font-size: 14px;
-            color: var(--text-sub);
-        }
-
-        /* ---------- 主卡片 ---------- */
-        .card {
-            background: var(--card);
-            border: 1px solid rgba(230, 235, 243, 0.9);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-card);
-            padding: 32px 34px 40px;
-        }
-
-        .section-title {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            margin: 0 0 18px;
-            font-size: 16px;
+        h1 {
+            color: #f8fafc;
+            text-align: center;
+            margin-bottom: 30px;
             font-weight: 600;
-            letter-spacing: 0.3px;
-            color: #243c5c;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
         }
 
-        .section-title svg {
-            color: var(--primary-bright);
-            flex-shrink: 0;
-        }
-
-        .section + .section {
-            margin-top: 34px;
-        }
-
-        /* ---------- 上传区 ---------- */
-        .drop-zone {
-            min-height: 318px;
-            padding: 40px 24px;
-            border: 1.5px dashed #a9c7e9;
-            border-radius: var(--radius-md);
-            background: #f3f8fe;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        .upload-area {
+            border: 2px dashed rgba(56, 189, 248, 0.4);
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 12px;
+            padding: 40px;
             text-align: center;
             cursor: pointer;
-            transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .drop-zone:hover,
-        .drop-zone.drag-active {
-            border-color: var(--primary-bright);
-            background: #ecf5ff;
-            box-shadow: inset 0 0 0 3px rgba(47, 124, 224, 0.06);
+        .upload-area:hover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+            box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.1);
         }
 
-        .drop-icon {
-            width: 66px;
-            height: 66px;
-            margin-bottom: 22px;
-            border-radius: 16px;
-            background: #e3eefc;
-            color: var(--primary-bright);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.25s ease;
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5));
         }
 
-        .drop-zone:hover .drop-icon {
-            transform: translateY(-2px);
-        }
-
-        .drop-main {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            color: #1d4e8f;
-        }
-
-        .drop-sub {
-            margin: 12px 0 0;
-            font-size: 14px;
-            color: var(--text-sub);
-        }
-
-        .ext-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 16px;
-            padding: 5px 12px;
-            border: 1px solid #e6eaf1;
-            border-radius: 7px;
-            background: #f1f4f9;
-            font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-            font-size: 13px;
-            letter-spacing: 0.5px;
-            color: #66727f;
+        .upload-text {
+            color: #94a3b8;
+            font-size: 16px;
         }
 
         .file-input {
             display: none;
         }
 
-        /* ---------- 导入流程 ---------- */
-        .flow {
-            position: relative;
-            display: flex;
-            align-items: flex-start;
-            padding: 10px 0 4px;
-        }
-
-        /* 连接线：从首节点圆心到末节点圆心 */
-        .flow::before {
-            content: "";
-            position: absolute;
-            top: 29px;
-            left: calc(100% / 14);
-            right: calc(100% / 14);
-            height: 1.5px;
-            border-radius: 1px;
-            background: #d7dfe9;
-        }
-
-        .flow-step {
-            position: relative;
-            z-index: 1;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .flow-node {
-            width: 38px;
-            height: 38px;
-            border: 2px solid #cfd8e4;
-            border-radius: 50%;
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: border-color 0.25s ease;
-        }
-
-        .flow-node::after {
-            content: "";
-            width: 12px;
-            height: 12px;
-            border: 2px solid #d7dfe9;
-            border-radius: 50%;
-            background: #ffffff;
-        }
-
-        .flow-label {
-            margin-top: 14px;
-            font-size: 13px;
-            line-height: 1.4;
-            text-align: center;
-            color: #8b97a6;
-        }
-
-        /* ---------- 任务列表容器（有任务时由脚本填充） ---------- */
         .file-list {
+            margin-top: 30px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            margin-top: 26px;
+            gap: 15px;
         }
 
-        .file-list:empty {
+        .file-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .file-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            font-size: 16px;
+        }
+
+        .file-size {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            min-width: 80px;
+            text-align: center;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-uploading {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .status-processing {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .status-error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .progress-wrapper {
+            margin-top: 8px;
             display: none;
         }
 
-        /* ---------- 导入任务卡片 ---------- */
-        .task-card {
-            padding: 18px 20px 15px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius-md);
-            background: #fbfdff;
-            animation: task-in 0.28s ease both;
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(15, 23, 42, 0.8);
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+            position: relative;
         }
 
-        @keyframes task-in {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.2) 50%,
+                    rgba(255, 255, 255, 0) 100%
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
+            100% {
+                transform: translateX(100%);
             }
         }
 
-        .task-head {
+        .progress-text {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .log-details {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #cbd5e1;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.6), rgba(30, 41, 59, 0.4));
+            border-radius: 12px;
+            padding: 16px 18px;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .log-details summary {
+            cursor: pointer;
+            user-select: none;
+            color: #e2e8f0;
+            outline: none;
             display: flex;
             align-items: center;
-            gap: 12px;
-        }
-
-        .task-file-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            background: #eaf2fd;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            flex-shrink: 0;
-        }
-
-        .task-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .task-name {
-            margin: 0;
-            font-size: 15px;
             font-weight: 600;
-            color: #243c5c;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .task-sub {
-            margin: 4px 0 0;
-            font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-            font-size: 12px;
-            color: var(--text-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .status-pill {
-            flex-shrink: 0;
-            padding: 4px 10px;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 13px;
             letter-spacing: 0.3px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
-        .status-pill--uploading {
-            color: #66727f;
-            background: #f1f4f9;
-            border-color: #e3e8f0;
+        .log-details[open] summary {
+            margin-bottom: 4px;
         }
 
-        .status-pill--uploaded {
-            color: #1f66c8;
-            background: #eaf2fd;
-            border-color: #d3e4fa;
+        .log-details summary:hover {
+            color: #38bdf8;
         }
 
-        .status-pill--running {
-            color: #1f66c8;
-            background: #e3eefc;
-            border-color: #c8ddf7;
+        .log-details summary::marker {
+            color: #475569;
         }
 
-        .status-pill--success {
-            color: #1f7a52;
-            background: #e6f6ee;
-            border-color: #c9ead9;
+        .log-list {
+            margin: 8px 0 0 0;
+            padding: 0 0 0 20px;
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            position: relative;
         }
 
-        .status-pill--failed {
-            color: #b3392f;
-            background: #fdecea;
-            border-color: #f7d3cf;
+        /* 时间线竖线 */
+        .log-list::before {
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.3), rgba(16, 185, 129, 0.3));
+            border-radius: 1px;
         }
 
-        .task-steps {
+        .log-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .log-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .log-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .log-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .log-list li {
+            margin: 0;
+            padding: 10px 12px;
+            line-height: 1.5;
             display: flex;
-            gap: 6px;
-            margin-top: 16px;
+            align-items: center;
+            position: relative;
+            border-radius: 8px;
+            transition: background 0.2s ease;
         }
 
-        .task-step {
-            flex: 1;
-            min-width: 0;
+        .log-list li:hover {
+            background: rgba(255, 255, 255, 0.03);
         }
 
-        .task-step-bar {
-            height: 4px;
-            border-radius: 999px;
-            background: #e3e9f2;
-            transition: background 0.25s ease;
+        /* 时间线节点圆点 */
+        .log-list li::before {
+            content: "";
+            position: absolute;
+            left: -17px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid #334155;
+            background: #1e293b;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.8);
+            z-index: 1;
         }
 
-        .task-step-label {
-            margin-top: 7px;
-            font-size: 11px;
-            line-height: 1.3;
-            text-align: center;
-            color: var(--text-muted);
+        .log-done {
+            color: #d1fae5;
+        }
+
+        .log-done::before {
+            background: #10b981 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4), 0 0 0 3px rgba(15, 23, 42, 0.8) !important;
+        }
+
+        .log-duration {
+            margin-left: auto;
+            font-size: 12px;
+            color: #67e8f9;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 2px 12px;
+            border-radius: 12px;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            transition: color 0.25s ease;
-        }
-
-        .task-step.is-done .task-step-bar {
-            background: #35b37e;
-        }
-
-        .task-step.is-done .task-step-label {
-            color: #2f9268;
-        }
-
-        .task-step.is-running .task-step-bar {
-            background: var(--primary-bright);
-            animation: step-pulse 1.2s ease-in-out infinite;
-        }
-
-        .task-step.is-failed .task-step-bar {
-            background: #e0564f;
-        }
-
-        .task-step.is-failed .task-step-label {
-            color: #b3392f;
             font-weight: 600;
+            letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
         }
 
-        .task-step.is-running .task-step-label {
-            color: var(--primary);
-            font-weight: 600;
+        .log-running {
+            color: #bae6fd;
+            animation: pulseText 2s infinite;
         }
 
-        .task-step.is-failed .task-step-bar {
-            background: #e0564f;
+        .log-running::before {
+            background: #3b82f6 !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.5), 0 0 0 3px rgba(15, 23, 42, 0.8) !important;
+            animation: pulseNode 2s infinite !important;
         }
 
-        .task-step.is-failed .task-step-label {
-            color: #b3392f;
-            font-weight: 600;
-        }
-
-        @keyframes step-pulse {
+        @keyframes pulseText {
             0%, 100% {
                 opacity: 1;
             }
             50% {
-                opacity: 0.35;
+                opacity: 0.7;
             }
         }
 
-        .task-footer {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-height: 18px;
-            margin-top: 13px;
-        }
-
-        .task-link {
-            font-size: 12.5px;
-            color: var(--primary);
-            text-decoration: none;
-        }
-
-        .task-link:hover {
-            text-decoration: underline;
-        }
-
-        .task-error {
-            font-size: 12.5px;
-            color: #b3392f;
-        }
-
-        .task-duration {
-            margin-left: auto;
-            font-size: 12.5px;
-            color: var(--text-muted);
-        }
-
-        .task-error:empty,
-        .task-duration:empty {
-            display: none;
-        }
-
-        /* ---------- 轻提示 ---------- */
-        .toast {
-            position: fixed;
-            left: 50%;
-            bottom: 32px;
-            z-index: 10;
-            padding: 10px 18px;
-            border-radius: 10px;
-            background: rgba(31, 53, 86, 0.92);
-            color: #ffffff;
-            font-size: 13.5px;
-            letter-spacing: 0.3px;
-            opacity: 0;
-            pointer-events: none;
-            transform: translate(-50%, 12px);
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        .toast.is-visible {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        /* ---------- 底部提示 ---------- */
-        .hint {
-            margin-top: 38px;
-            text-align: center;
-            font-size: 15px;
-            letter-spacing: 0.4px;
-            color: var(--text-muted);
-        }
-
-        @media (max-width: 720px) {
-            body {
-                padding: 24px 16px 40px;
+        @keyframes pulseNode {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(59, 130, 246, 0.5), 0 0 0 3px rgba(15, 23, 42, 0.8);
             }
-
-            .card {
-                padding: 24px 18px 30px;
+            50% {
+                box-shadow: 0 0 14px rgba(59, 130, 246, 0.8), 0 0 0 3px rgba(15, 23, 42, 0.8);
             }
+        }
 
-            .flow-label {
-                font-size: 11px;
-            }
-
-            .flow-node {
-                width: 32px;
-                height: 32px;
-            }
-
-            .flow::before {
-                top: 25px;
-            }
-
-            .drop-main {
-                font-size: 16px;
-            }
-
-            .task-steps {
-                gap: 4px;
-            }
-
-            .task-step-label {
-                font-size: 10px;
-            }
-
-            .task-head {
-                gap: 10px;
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
             }
         }
     </style>
 </head>
 <body>
 
-<div class="page">
-    <!-- 品牌头部 -->
-    <header class="brand">
-        <div class="brand-logo">
-            <svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#ffffff"
-                      d="M18 2H7A3 3 0 0 0 4 5v14a3 3 0 0 0 3 3h11a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/>
-                <path fill="#1f66c8" d="M13 2h-2.2v7.4L12 8.3l1.2 1.1V2Z"/>
-            </svg>
-        </div>
-        <div>
-            <h1 class="brand-title">掌柜智库</h1>
-            <p class="brand-sub">知识库文件导入管理</p>
-        </div>
-    </header>
+<div class="container">
+    <h1>📄 知识库文件导入</h1>
 
-    <!-- 主卡片 -->
-    <main class="card">
-        <!-- 上传文件 -->
-        <section class="section">
-            <h2 class="section-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 15.5V4"/>
-                    <path d="m8 8 4-4 4 4"/>
-                    <path d="M4 15v3.2A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8V15"/>
-                </svg>
-                上传文件
-            </h2>
+    <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">☁️</div>
+        <div class="upload-text">点击或拖拽文件到此处 (PDF/MD)</div>
+        <input type="file" id="fileInput" class="file-input"  accept=".pdf,.md">
+    </div>
 
-            <div class="drop-zone" id="dropZone">
-                <div class="drop-icon">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6.8 19h10.4a3.6 3.6 0 0 0 .5-7.16A5.6 5.6 0 0 0 7 10.3 4.3 4.3 0 0 0 6.8 19Z"/>
-                        <path d="M12 16.4V9.6"/>
-                        <path d="m9.8 11.8 2.2-2.2 2.2 2.2"/>
-                    </svg>
-                </div>
-                <p class="drop-main">点击选择或拖拽文件到此处</p>
-                <p class="drop-sub">支持 PDF 和 Markdown 文件，可同时上传多个</p>
-                <span class="ext-tag">.pdf&nbsp;&nbsp;.md</span>
-                <input type="file" id="fileInput" class="file-input" accept=".pdf,.md" multiple>
-            </div>
-        </section>
-
-        <!-- 导入流程 -->
-        <section class="section">
-            <h2 class="section-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 17.5 7.5 12l4 4L22 4"/>
-                    <path d="M16.5 4H22v5.5"/>
-                </svg>
-                导入流程
-            </h2>
-
-            <div class="flow">
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">入口<br>检测</div>
-                </div>
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">PDF<br>转MD</div>
-                </div>
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">图片<br>处理</div>
-                </div>
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">文档<br>切分</div>
-                </div>
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">商品名<br>识别</div>
-                </div>
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">向量<br>嵌入</div>
-                </div>
-                <div class="flow-step">
-                    <div class="flow-node"></div>
-                    <div class="flow-label">写入<br>Milvus</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 导入任务列表 -->
-        <div id="fileList" class="file-list"></div>
-    </main>
-
-    <!-- 空状态提示 -->
-    <p class="hint">上传文件后，导入任务将在此处显示</p>
+    <div id="fileList" class="file-list">
+    </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
-    /* ==================== 配置 ==================== */
-    /** 页面通过后端 /front 挂载时使用同源地址；直接以 file:// 打开时回退到本地服务 @type {string} */
-    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8000' : '';
-    /** @type {number} */
-    const POLL_INTERVAL_MS = 2000;
-    /** @type {number} */
-    const MAX_POLL_COUNT = 600;
-    /** @type {string[]} */
-    const ALLOWED_EXTENSIONS = ['.pdf', '.md'];
-    /** @type {string[]} */
-    const SUCCESS_STATUSES = ['success', 'succeeded', 'completed', 'complete', 'done', 'finished', 'end'];
-    /** @type {string[]} */
-    const FAILED_STATUSES = ['failed', 'failure', 'error', 'unsupported'];
-
-    /**
-     * 导入流程步骤，node 与后端节点名保持一致
-     * @type {{ node: string, label: string, aliases: string[] }[]}
-     */
-    const FLOW_STEPS = [
-        { node: 'entry_node', label: '入口检测', aliases: ['检查文件'] },
-        { node: 'pdf_to_md_node', label: 'PDF 转MD', aliases: ['PDF转Markdown'] },
-        { node: 'md_img_node', label: '图片处理', aliases: ['Markdown图片处理'] },
-        { node: 'document_spliter_node', label: '文档切分', aliases: ['文档切分'] },
-        { node: 'item_name_recognition_node', label: '商品名识别', aliases: ['主体名称识别'] },
-        { node: 'embedding_chunks_node', label: '向量嵌入', aliases: ['向量生成'] },
-        { node: 'milvus_import_node', label: '写入 Milvus', aliases: ['导入向量数据库'] },
-    ];
-
-    /* ==================== 元素引用 ==================== */
-    /** @type {HTMLElement|null} */
     const dropZone = document.getElementById('dropZone');
-    /** @type {HTMLInputElement|null} */
     const fileInput = document.getElementById('fileInput');
-    /** @type {HTMLElement|null} */
     const fileList = document.getElementById('fileList');
-    /** @type {HTMLElement|null} */
-    const hint = document.querySelector('.hint');
-    /** @type {HTMLElement|null} */
-    const toastEl = document.getElementById('toast');
 
-    /* ==================== 类型定义 ==================== */
-    /**
-     * @typedef {Object} FlowStepView
-     * @property {string} node
-     * @property {string[]} aliases
-     * @property {HTMLElement} element
-     * @property {HTMLElement} bar
-     * @property {HTMLElement} label
-     */
+    // 模拟后端API地址
+    const API_BASE = 'http://127.0.0.1:8000';
 
-    /**
-     * @typedef {Object} TaskCardView
-     * @property {HTMLElement} root
-     * @property {HTMLElement} sub
-     * @property {HTMLElement} pill
-     * @property {HTMLAnchorElement} link
-     * @property {HTMLElement} error
-     * @property {HTMLElement} duration
-     */
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#38bdf8';
+        dropZone.style.background = 'rgba(56, 189, 248, 0.1)';
+    });
 
-    /**
-     * @typedef {Object} ImportTask
-     * @property {File} file
-     * @property {string} taskId
-     * @property {string} remoteUrl
-     * @property {TaskCardView} card
-     * @property {FlowStepView[]} steps
-     * @property {number} pollCount
-     * @property {number} errorCount
-     * @property {number|null} pollTimer
-     * @property {boolean} finished
-     */
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '';
+        dropZone.style.background = '';
+    });
 
-    /**
-     * @typedef {Object} UploadResult
-     * @property {string} message
-     * @property {string} task_id
-     * @property {string} remote_url
-     */
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '';
+        dropZone.style.background = '';
+        handleFiles(e.dataTransfer.files);
+    });
 
-    /**
-     * @typedef {Object} TaskStatus
-     * @property {string} status
-     * @property {string[]} done_list
-     * @property {string[]} running_list
-     * @property {Record<string, number>} durations
-     */
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
 
-    /* ==================== 拖拽 / 选择文件 ==================== */
-    if (dropZone && fileInput && fileList) {
-        dropZone.addEventListener('click', () => fileInput.click());
-
-        /** 阻止浏览器默认打开拖入的文件，并给出拖拽高亮 */
-        ['dragenter', 'dragover'].forEach((eventType) => {
-            dropZone.addEventListener(eventType, (event) => {
-                event.preventDefault();
-                dropZone.classList.add('drag-active');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach((eventType) => {
-            dropZone.addEventListener(eventType, (event) => {
-                event.preventDefault();
-                dropZone.classList.remove('drag-active');
-            });
-        });
-
-        dropZone.addEventListener('drop', (event) => {
-            /** @type {DataTransfer|null} */
-            const dataTransfer = event.dataTransfer;
-            if (dataTransfer && dataTransfer.files.length > 0) {
-                handleFiles(dataTransfer.files);
-            }
-        });
-
-        fileInput.addEventListener('change', () => {
-            if (fileInput.files && fileInput.files.length > 0) {
-                handleFiles(fileInput.files);
-            }
-            fileInput.value = '';
-        });
-    }
-
-    /* ==================== 文件处理 ==================== */
-    /**
-     * 过滤并分发用户选择的文件
-     * @param {FileList} files
-     */
     function handleFiles(files) {
-        /** @type {File[]} */
-        const acceptedFiles = [];
-        /** @type {number} */
-        let ignoredCount = 0;
+        Array.from(files).forEach(uploadFile);
+    }
 
-        Array.from(files).forEach((file) => {
-            if (isSupportedFile(file)) {
-                acceptedFiles.push(file);
-            } else {
-                ignoredCount += 1;
-            }
-        });
+    function updateProgressUI(wrapper, percentage) {
+        const bar = wrapper.querySelector('.progress-bar');
+        const text = wrapper.querySelector('.progress-text');
 
-        if (ignoredCount > 0) {
-            showToast(`已忽略 ${ignoredCount} 个不支持的文件（仅支持 .pdf / .md）`);
+        const safePercentage = Math.min(Math.max(percentage, 0), 100);
+
+        bar.style.width = safePercentage + '%';
+        text.textContent = Math.round(safePercentage) + '%';
+
+        if (safePercentage >= 100) {
+            bar.style.background = 'linear-gradient(90deg, #10b981, #34d399)';
+        } else if (safePercentage < 10) {
+            bar.style.background = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+        } else {
+            bar.style.background = 'linear-gradient(90deg, #3b82f6, #60a5fa)';
         }
-        acceptedFiles.forEach((file) => startImport(file));
     }
 
-    /**
-     * 判断文件扩展名是否受支持
-     * @param {File} file
-     * @returns {boolean}
-     */
-    function isSupportedFile(file) {
-        /** @type {string} */
-        const name = file.name.toLowerCase();
-        return ALLOWED_EXTENSIONS.some((extension) => name.endsWith(extension));
-    }
+    async function uploadFile(file) {
+        // === 核心逻辑优化：动态判断总节点数 ===
+        const isPDF = file.name.toLowerCase().endsWith('.pdf');
+        // PDF 需要 9 步（含上传），MD 跳过 pdf_to_md 需要 8 步
+        const totalNodes = isPDF ? 8 : 7;
 
-    /**
-     * 创建导入任务并触发上传
-     * @param {File} file
-     */
-    function startImport(file) {
-        /** @type {{ root: HTMLElement, card: TaskCardView, steps: FlowStepView[] }} */
-        const view = createTaskView(file);
-        fileList.appendChild(view.root);
+        const id = 'file-' + Math.random().toString(36).substr(2, 8);
+        const html = `
+            <div class="file-item" id="${id}">
+                <div class="file-info">
+                    <div class="file-header">
+                        <span class="file-name">${file.name}</span>
+                        <span class="file-size">${(file.size / 1024).toFixed(2)} KB</span>
+                    </div>
+                    <div class="progress-wrapper">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"></div>
+                        </div>
+                        <div class="progress-text">0%</div>
+                    </div>
+                    <details class="log-details" open>
+                        <summary>准备上传...</summary>
+                        <ul class="log-list"></ul>
+                    </details>
+                </div>
+                <div class="status-badge status-uploading">上传中...</div>
+            </div>
+        `;
+        fileList.insertAdjacentHTML('afterbegin', html);
 
-        /** @type {ImportTask} */
-        const task = {
-            file,
-            taskId: '',
-            remoteUrl: '',
-            card: view.card,
-            steps: view.steps,
-            pollCount: 0,
-            errorCount: 0,
-            pollTimer: null,
-            finished: false,
-        };
+        const itemEl = document.getElementById(id);
+        const statusBadge = itemEl.querySelector('.status-badge');
+        const progressWrapper = itemEl.querySelector('.progress-wrapper');
+        const logListEl = itemEl.querySelector('.log-list');
 
-        syncHint();
-        uploadFile(task);
-    }
-
-    /**
-     * 构建单个任务的展示视图
-     * @param {File} file
-     * @returns {{ root: HTMLElement, card: TaskCardView, steps: FlowStepView[] }}
-     */
-    function createTaskView(file) {
-        /** @type {HTMLElement} */
-        const root = document.createElement('article');
-        root.className = 'task-card';
-
-        /** @type {HTMLElement} */
-        const head = document.createElement('div');
-        head.className = 'task-head';
-
-        /** @type {HTMLElement} */
-        const icon = document.createElement('div');
-        icon.className = 'task-file-icon';
-        icon.textContent = file.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'MD';
-
-        /** @type {HTMLElement} */
-        const info = document.createElement('div');
-        info.className = 'task-info';
-
-        /** @type {HTMLElement} */
-        const name = document.createElement('p');
-        name.className = 'task-name';
-        name.textContent = file.name;
-        name.title = file.name;
-
-        /** @type {HTMLElement} */
-        const sub = document.createElement('p');
-        sub.className = 'task-sub';
-        sub.textContent = `${formatFileSize(file.size)} · 等待上传`;
-
-        info.append(name, sub);
-
-        /** @type {HTMLElement} */
-        const pill = document.createElement('span');
-        pill.className = 'status-pill status-pill--uploading';
-            pill.textContent = '上传中';
-
-        head.append(icon, info, pill);
-
-        /** @type {HTMLElement} */
-        const stepsWrap = document.createElement('div');
-        stepsWrap.className = 'task-steps';
-
-        /** @type {FlowStepView[]} */
-        const steps = FLOW_STEPS.map(({ node, label, aliases }) => {
-            /** @type {HTMLElement} */
-            const stepEl = document.createElement('div');
-            stepEl.className = 'task-step';
-
-            /** @type {HTMLElement} */
-            const bar = document.createElement('div');
-            bar.className = 'task-step-bar';
-
-            /** @type {HTMLElement} */
-            const labelEl = document.createElement('div');
-            labelEl.className = 'task-step-label';
-            labelEl.textContent = label;
-            labelEl.title = label;
-
-            stepEl.append(bar, labelEl);
-            stepsWrap.append(stepEl);
-
-            return { node, aliases, element: stepEl, bar, label: labelEl };
-        });
-
-        /** @type {HTMLElement} */
-        const footer = document.createElement('div');
-        footer.className = 'task-footer';
-
-        /** @type {HTMLAnchorElement} */
-        const link = document.createElement('a');
-        link.className = 'task-link';
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = '查看源文件';
-        link.hidden = true;
-
-        /** @type {HTMLElement} */
-        const error = document.createElement('span');
-        error.className = 'task-error';
-
-        /** @type {HTMLElement} */
-        const duration = document.createElement('span');
-        duration.className = 'task-duration';
-
-        footer.append(link, error, duration);
-        root.append(head, stepsWrap, footer);
-
-        return {
-            root,
-            steps,
-            card: { root, sub, pill, link, error, duration },
-        };
-    }
-
-    /* ==================== 上传 ==================== */
-    /**
-     * 调用 POST /upload 上传单个文件
-     * @param {ImportTask} task
-     * @returns {Promise<void>}
-     */
-    async function uploadFile(task) {
-        /** @type {FormData} */
         const formData = new FormData();
-        formData.append('file', task.file);
+        formData.append('file', file);
 
         try {
-            /** @type {Response} */
+            progressWrapper.style.display = 'block';
+
+            // 使用动态的 totalNodes 计算基础上传进度
+            const uploadPercentage = (1 / totalNodes) * 100;
+            updateProgressUI(progressWrapper, Math.min(uploadPercentage, 10));
+
+            const initialLog = document.createElement('li');
+            initialLog.textContent = "开始上传文件...";
+            initialLog.className = "log-running";
+            logListEl.appendChild(initialLog);
+
             const response = await fetch(`${API_BASE}/upload`, {
                 method: 'POST',
-                body: formData,
+                body: formData
             });
-            if (!response.ok) {
-                throw new Error(`上传失败（HTTP ${response.status}）`);
-            }
 
-            /** @type {UploadResult} */
+            if (!response.ok) throw new Error('Upload failed');
+
             const result = await response.json();
-            task.taskId = result.task_id;
-            task.remoteUrl = result.remote_url;
+            const taskId = result.task_id;
 
-            task.card.sub.textContent = `${formatFileSize(task.file.size)} · 任务 ${result.task_id}`;
-            if (result.remote_url) {
-                task.card.link.href = result.remote_url;
-                task.card.link.hidden = false;
-            }
+            updateProgressUI(progressWrapper, uploadPercentage);
+            statusBadge.textContent = '处理中';
+            statusBadge.className = 'status-badge status-processing';
 
-            setTaskState(task, 'running', '已上传');
-            schedulePoll(task);
+            // 把专属的 totalNodes 传给轮询函数
+            pollStatus(taskId, itemEl, totalNodes);
+
         } catch (error) {
-            setTaskState(task, 'failed', '上传失败');
-            showTaskError(task, error instanceof Error ? error.message : '上传失败，请重试');
-            showToast(`${task.file.name} 上传失败`);
+            console.error(error);
+            statusBadge.textContent = '上传失败';
+            statusBadge.className = 'status-badge status-error';
+            updateProgressUI(progressWrapper, 0);
+
+            const errLog = document.createElement('li');
+            errLog.textContent = "❌ 网络请求失败或服务器异常";
+            errLog.style.color = "#ef4444";
+            logListEl.appendChild(errLog);
         }
     }
 
-    /* ==================== 状态轮询 ==================== */
-    /**
-     * 安排下一次状态轮询
-     * @param {ImportTask} task
-     */
-    function schedulePoll(task) {
-        if (task.finished || !task.taskId || task.pollTimer !== null) {
-            return;
-        }
-        if (task.pollCount >= MAX_POLL_COUNT) {
-            task.card.sub.textContent = `${task.taskId} · 处理时间较长，请稍后刷新查看`;
-            return;
-        }
-        task.pollTimer = window.setTimeout(() => {
-            pollStatus(task);
-        }, POLL_INTERVAL_MS);
+    function normalizeLogText(text) {
+        if (typeof text !== 'string') return String(text);
+        return text;
     }
 
-    /**
-     * 调用 GET /status/{task_id} 更新任务进度
-     * @param {ImportTask} task
-     * @returns {Promise<void>}
-     */
-    async function pollStatus(task) {
-        task.pollTimer = null;
-        if (task.finished || !task.taskId) {
-            return;
+    // 接收 totalNodes 参数计算最终百分比和渲染文案
+    function formatDuration(seconds) {
+        if (seconds < 60) {
+            return seconds.toFixed(1) + 's';
         }
-        task.pollCount += 1;
+        const mins = Math.floor(seconds / 60);
+        const secs = (seconds % 60).toFixed(0);
+        return `${mins}m${secs}s`;
+    }
 
-        /** @type {boolean} */
-        let aborted = false;
+    function renderLogsAndCalculateProgress(itemEl, doneList, runningList, totalNodes, durations) {
+        const logSummary = itemEl.querySelector('.log-details summary');
+        const logListEl = itemEl.querySelector('.log-list');
 
-        try {
-            /** @type {Response} */
-            const response = await fetch(`${API_BASE}/status/${encodeURIComponent(task.taskId)}`);
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+        const done = Array.isArray(doneList) ? doneList : [];
+        const running = Array.isArray(runningList) ? runningList : [];
+        const durationMap = durations || {};
+
+        // === 进度计算逻辑 ===
+        let currentPercentage = (done.length / totalNodes) * 100;
+
+        if (running.length > 0) {
+            currentPercentage += (0.5 / totalNodes) * 100;
+        }
+
+        if (currentPercentage >= 100) {
+            currentPercentage = 95;
+        }
+
+        // 计算总耗时
+        let totalDuration = 0;
+        for (const key in durationMap) {
+            totalDuration += durationMap[key];
+        }
+        const totalDurationText = totalDuration > 0 ? ` | 总耗时: ${formatDuration(totalDuration)}` : '';
+
+        // 更新日志文案
+        logSummary.textContent = `📋 运行日志 (已完成: ${done.length}, 进行中: ${running.length}, 共 ${totalNodes} 步${totalDurationText})`;
+
+        logListEl.innerHTML = '';
+
+        for (const item of done) {
+            if (item === 'upload_file') continue;
+
+            const li = document.createElement('li');
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = `${normalizeLogText(item)} 节点执行完成`;
+            li.appendChild(nameSpan);
+
+            // 添加耗时标签
+            if (durationMap[item] !== undefined) {
+                const durationSpan = document.createElement('span');
+                durationSpan.className = 'log-duration';
+                durationSpan.textContent = formatDuration(durationMap[item]);
+                li.appendChild(durationSpan);
             }
-            /** @type {TaskStatus} */
-            const status = await response.json();
-            task.errorCount = 0;
-            applyStatus(task, status);
-        } catch (error) {
-            task.errorCount += 1;
-            /** 状态接口连续不可用时停止轮询，避免无意义请求 */
-            if (task.errorCount >= 3) {
-                task.card.sub.textContent = `${task.taskId} · 状态接口暂不可用`;
-                aborted = true;
+
+            li.className = 'log-done';
+            logListEl.appendChild(li);
+        }
+
+        for (const item of running) {
+            const li = document.createElement('li');
+            li.textContent = `正在处理 ${normalizeLogText(item)} 节点...`;
+            li.className = 'log-running';
+            logListEl.appendChild(li);
+        }
+
+        logListEl.scrollTop = logListEl.scrollHeight;
+
+        return currentPercentage;
+    }
+
+    function pollStatus(taskId, itemEl, totalNodes) {
+        const statusBadge = itemEl.querySelector('.status-badge');
+        const progressWrapper = itemEl.querySelector('.progress-wrapper');
+        const logDetails = itemEl.querySelector('.log-details');
+        let stopped = false;
+
+        const interval = setInterval(async () => {
+            if (stopped) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/status/${taskId}`);
+                if (!res.ok) throw new Error('Status request failed');
+
+                const data = await res.json();
+
+                if (stopped) return;
+
+                // 传入 totalNodes 继续计算
+                const calculatedPercentage = renderLogsAndCalculateProgress(itemEl, data.done_list, data.running_list, totalNodes, data.durations);
+
+                if (data.status === 'completed') {
+                    stopped = true;
+                    clearInterval(interval);
+                    statusBadge.textContent = '已完成';
+                    statusBadge.className = 'status-badge status-completed';
+                    updateProgressUI(progressWrapper, 100);
+
+                    setTimeout(() => {
+                        logDetails.open = false;
+                    }, 1000);
+
+                } else if (data.status === 'failed') {
+                    stopped = true;
+                    clearInterval(interval);
+                    statusBadge.textContent = '失败';
+                    statusBadge.className = 'status-badge status-error';
+
+                    const logListEl = itemEl.querySelector('.log-list');
+                    const errLog = document.createElement('li');
+                    errLog.textContent = "❌ 工作流执行失败中止";
+                    errLog.style.color = "#ef4444";
+                    logListEl.appendChild(errLog);
+
+                } else if (data.status === 'processing') {
+                    updateProgressUI(progressWrapper, calculatedPercentage);
+                }
+            } catch (e) {
+                console.error('Polling error', e);
             }
-        }
-
-        if (!aborted) {
-            schedulePoll(task);
-        }
-    }
-
-    /**
-     * 根据后端返回的状态更新卡片
-     * @param {ImportTask} task
-     * @param {TaskStatus} status
-     */
-    function applyStatus(task, status) {
-        /** @type {string[]} */
-        const doneList = Array.isArray(status.done_list) ? status.done_list : [];
-        /** @type {string[]} */
-        const runningList = Array.isArray(status.running_list) ? status.running_list : [];
-        /** @type {string} */
-        const statusText = String(status.status || '').toLowerCase();
-        /** @type {number} */
-        const duration = status.durations && typeof status.durations === 'object'
-            ? Object.values(status.durations).reduce((total, value) => total + (typeof value === 'number' ? value : 0), 0)
-            : 0;
-
-        updateSteps(task, doneList, runningList);
-        task.card.duration.textContent = duration > 0 ? `耗时 ${duration.toFixed(1)}s` : '';
-
-        if (SUCCESS_STATUSES.includes(statusText)) {
-            task.finished = true;
-            markAllStepsDone(task);
-            setTaskState(task, 'success', '导入完成');
-            return;
-        }
-
-        if (FAILED_STATUSES.includes(statusText)) {
-            task.finished = true;
-            markRunningStepFailed(task);
-            setTaskState(task, 'failed', '导入失败');
-            return;
-        }
-
-        setTaskState(task, 'running', '处理中');
-    }
-
-    /**
-     * 同步步骤条的完成 / 进行中状态
-     * @param {ImportTask} task
-     * @param {string[]} doneList
-     * @param {string[]} runningList
-     */
-    function updateSteps(task, doneList, runningList) {
-        task.steps.forEach((step) => {
-            /** @type {boolean} */
-            const matchesDone = doneList.includes(step.node) || step.aliases.some((alias) => doneList.includes(alias));
-            /** @type {boolean} */
-            const matchesRunning = runningList.includes(step.node) || step.aliases.some((alias) => runningList.includes(alias));
-            /** @type {boolean} */
-            const isDone = matchesDone;
-            /** @type {boolean} */
-            const isRunning = !isDone && matchesRunning;
-            step.element.classList.toggle('is-done', isDone);
-            step.element.classList.toggle('is-running', isRunning);
-            step.element.classList.remove('is-failed');
-        });
-    }
-
-    /**
-     * @param {ImportTask} task
-     */
-    function markAllStepsDone(task) {
-        task.steps.forEach((step) => {
-            step.element.classList.add('is-done');
-            step.element.classList.remove('is-running', 'is-failed');
-        });
-    }
-
-    /**
-     * 将正在执行（或第一个未完成）的步骤标记为失败
-     * @param {ImportTask} task
-     */
-    function markRunningStepFailed(task) {
-        /** @type {FlowStepView|undefined} */
-        let targetStep = task.steps.find((step) => step.element.classList.contains('is-running'));
-        if (!targetStep) {
-            targetStep = task.steps.find((step) => !step.element.classList.contains('is-done'));
-        }
-        if (targetStep) {
-            targetStep.element.classList.remove('is-running');
-            targetStep.element.classList.add('is-failed');
-        }
-    }
-
-    /* ==================== 视图辅助 ==================== */
-    /**
-     * @param {ImportTask} task
-     * @param {'uploading'|'uploaded'|'running'|'success'|'failed'} state
-     * @param {string} text
-     */
-    function setTaskState(task, state, text) {
-        task.card.pill.className = `status-pill status-pill--${state}`;
-        task.card.pill.textContent = text;
-    }
-
-    /**
-     * @param {ImportTask} task
-     * @param {string} message
-     */
-    function showTaskError(task, message) {
-        task.card.error.textContent = message;
-    }
-
-    /** 有任务时隐藏空状态提示 */
-    function syncHint() {
-        if (hint && fileList) {
-            hint.hidden = fileList.children.length > 0;
-        }
-    }
-
-    /**
-     * @param {number} bytes
-     * @returns {string}
-     */
-    function formatFileSize(bytes) {
-        if (bytes < 1024) {
-            return `${bytes} B`;
-        }
-        if (bytes < 1024 * 1024) {
-            return `${(bytes / 1024).toFixed(1)} KB`;
-        }
-        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
-
-    /** @type {number|null} */
-    let toastTimer = null;
-
-    /**
-     * @param {string} message
-     */
-    function showToast(message) {
-        if (!toastEl) {
-            return;
-        }
-        toastEl.textContent = message;
-        toastEl.classList.add('is-visible');
-        if (toastTimer !== null) {
-            window.clearTimeout(toastTimer);
-        }
-        toastTimer = window.setTimeout(() => {
-            toastEl.classList.remove('is-visible');
-            toastTimer = null;
-        }, 2600);
+        }, 1500);
     }
 </script>
 
