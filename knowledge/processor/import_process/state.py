@@ -1,11 +1,7 @@
 """
+导入处理的状态类型定义
 
-インポート処理の状態型定義
-
-
-
-完全な状態構造と補助関数を定義する
-
+定义完整的状态结构和辅助函数
 """
 
 from typing import TypedDict, List
@@ -14,91 +10,60 @@ import copy
 
 
 class ImportGraphState(TypedDict, total=False):
+    """
+    导入处理图的状态
 
-
+    包含在整个导入处理过程中传递的所有数据
     """
 
-    インポート処理グラフの状態
+    # ==================== 任务标识符 ====================
+    task_id: str  # 任务ID，用于任务追踪（与Web交互时使用，可实时查看节点处理日志）
 
+    # ==================== 控制标志 ====================
+    is_md_read_enabled: bool  # 是否启用MD读取
+    is_pdf_read_enabled: bool  # 是否启用PDF读取
 
+    # ==================== 路径信息 ====================
+    import_file_path: str  # 导入文件的路径
+    file_dir: str  # 导入(输出)文件的目录
+    pdf_path: str  # PDF文件的路径
+    md_path: str  # 转换后的Markdown文件路径
 
-    インポート処理全体を通じて受け渡されるすべてのデータを含む
+    # ==================== 文件信息 ====================
+    file_title: str  # 文件标题（不含扩展名）
+    item_name: str  # 识别出的商品/产品名称（开发者用）
 
-    """
+    # ==================== 处理中间数据 ====================
+    md_content: str  # Markdown文档内容
+    chunks: List  # 文档块列表
 
-    # ==================== タスク識別子 ====================
-
-    task_id: str  # タスク ID。タスク追跡用（Web 連携時に使用し、ノードの処理ログをリアルタイムに確認できる）
-
-    # ==================== 制御フラグ ====================
-
-    is_md_read_enabled: bool  # MD 読み込みを有効にするか
-
-    is_pdf_read_enabled: bool  # PDF 読み込みを有効にするか
-
-    # ==================== パス情報 ====================
-
-    import_file_path: str  # インポートファイルのパス
-
-    file_dir: str  # インポート(出力)ファイルのディレクトリ
-
-    pdf_path: str  # PDF ファイルのパス
-
-    md_path: str  # 変換後の Markdown ファイルのパス
-
-    # ==================== ファイル情報 ====================
-
-    file_title: str  # ファイルタイトル（拡張子なし）
-
-    item_name: str  # 識別された商品/製品名（開発者向け）
-
-    # ==================== 処理中間データ ====================
-
-    md_content: str  # Markdown ドキュメントの内容
-
-    chunks: List  # ドキュメントチャンクのリスト
-
-    # ==================== デフォルト状態 ====================
-
-
+    # ==================== 默认状态 ====================
 
 
 GRAPH_DEFAULT_STATE: ImportGraphState = {
-
     "task_id": "",
-
     "is_pdf_read_enabled": False,
-
     "is_md_read_enabled": False,
-
     "file_dir": "",
-
     "import_file_path": "",
-
     "pdf_path": "",
-
     "md_path": "",
-
     "file_title": "",
-
     "md_content": "",
-
     "chunks": [],
-
     "item_name": "",
-
 }
 
 
 def create_default_state(**overrides) -> ImportGraphState:
     """
-    デフォルト状態を作成する。フィールドの上書きをサポートする
+    创建默认状态，支持字段覆盖
 
     Args:
-        **overrides: 上書きするフィールド
+        **overrides: 要覆盖的字段
 
     Returns:
-        新しい状態インスタンス
+        新的状态实例
 
     Examples:
         >>> state = create_default_state(task_id="task_001", local_file_path="doc.pdf")
@@ -110,9 +75,9 @@ def create_default_state(**overrides) -> ImportGraphState:
 
 def get_default_state() -> ImportGraphState:
     """
-    デフォルト状態のコピーを取得する
+    获取默认状态的副本
 
     Returns:
-        状態のコピー（グローバル状態の汚染を防ぐ）
+        状态的副本（防止污染全局状态）
     """
     return copy.deepcopy(GRAPH_DEFAULT_STATE)

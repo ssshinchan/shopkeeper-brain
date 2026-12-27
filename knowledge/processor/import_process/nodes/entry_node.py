@@ -8,7 +8,7 @@ from processor.import_process.exceptions import StateFieldError
 
 class EntryNode(BaseNode):
     """
-    エントリーノード
+    入口节点
     """
 
     name = "entry_node"

@@ -1,4 +1,9 @@
 # -*-coding:utf-8 -*-
+"""
+Milvus导入节点模块
+负责将处理好的文档块及其向量导入到Milvus向量数据库中
+"""
+
 from dataclasses import dataclass
 from typing import List, Dict, Any, Sequence
 
@@ -11,15 +16,36 @@ from utils.client.storage_clients import StorageClients
 
 
 class MilvusImportNode(BaseNode):
+    """
+    Milvus导入节点
+    负责将文档块及其向量数据导入到Milvus向量数据库
+    """
+
     name = "milvus_import_node"
 
     def process(self, state: ImportGraphState) -> ImportGraphState:
+        """
+        处理Milvus数据导入逻辑
+
+        Args:
+            state (ImportGraphState): 导入图状态对象
+
+        Returns:
+            ImportGraphState: 更新后的导入图状态对象
+        """
         chunks = self._validate_state(state)
         milvus_client = StorageClients.get_milvus_client()
         self.create_chunk_collection(milvus_client, self.config.chunks_collection)
         chunks = _MilvusInserter(milvus_client, self.config.chunks_collection).insert_chunks(chunks)
 
     def create_chunk_collection(self, milvus_client: MilvusClient, collection_name: str):
+        """
+        创建块集合
+
+        Args:
+            milvus_client (MilvusClient): Milvus客户端
+            collection_name (str): 集合名称
+        """
         if milvus_client.has_collection(collection_name):
             return
 
@@ -33,6 +59,18 @@ class MilvusImportNode(BaseNode):
         )
 
     def _validate_state(self, state: ImportGraphState) -> List[Dict[str, Any]]:
+        """
+        验证状态数据
+
+        Args:
+            state (ImportGraphState): 状态对象
+
+        Returns:
+            List[Dict[str, Any]]: 验证后的块列表
+
+        Raises:
+            StateFieldError: 当块数据缺失或无效时抛出
+        """
         # 1.从state中获取chunks并校验
         chunks = state.get("chunks")
         if not chunks or not isinstance(chunks, list):

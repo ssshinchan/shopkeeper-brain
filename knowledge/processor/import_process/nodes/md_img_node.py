@@ -17,6 +17,11 @@ from utils.client.storage_clients import StorageClients
 
 
 class MdImgNode(BaseNode):
+    """
+    Markdown图像处理节点
+    负责处理Markdown文档中的Base64编码图像，生成图像摘要并上传到存储服务
+    """
+
     name = "md_img_node"
     _IMAGE_SUMMARY_PROMPT = """任务：为Markdown文档中的图片生成一个简短的中文标题。
 背景信息：
@@ -31,6 +36,15 @@ class MdImgNode(BaseNode):
     __TITLE_PATTERN = re.compile(r'^#{1,6}\s+')
 
     def process(self, state: ImportGraphState) -> ImportGraphState:
+        """
+        处理Markdown文档中的图像
+
+        Args:
+            state (ImportGraphState): 导入图状态对象
+
+        Returns:
+            ImportGraphState: 更新后的导入图状态对象
+        """
         md_path = Path(state["md_path"])
         image_dict, md_content = self._extract_image_context(md_path)
         image_summary_dict = self._generate_image_summary(image_dict)
@@ -42,8 +56,14 @@ class MdImgNode(BaseNode):
 
     def _extract_image_context(self, md_path: Path) -> tuple[dict[str, tuple[str, str, str]], str]:
         """
-        指定された Markdown ファイルから画像（Base64）と画像コンテキストを抽出する。
+        从指定的Markdown文件中提取图像（Base64）和图像上下文
 
+        Args:
+            md_path (Path): Markdown文件路径
+
+        Returns:
+            tuple[dict[str, tuple[str, str, str]], str]: 图像字典和Markdown内容
+                图像字典的键为Base64编码，值为(title_content, img_pre_context, img_post_context)三元组
         """
         try:
             with md_path.open("r", encoding="utf-8") as f:
@@ -60,7 +80,7 @@ class MdImgNode(BaseNode):
                 image_content_index = i
                 image_base64 = image_match.group("image_base64")
 
-                # 直前のコンテキスト内容を抽出する（タイトル行と画像行の間の行）
+                # 提取前面的上下文内容（标题行与图像行之间的行）
                 context_title_index = -1
                 context_title = ""
                 for j in range(image_content_index - 1, -1, -1):
@@ -72,7 +92,7 @@ class MdImgNode(BaseNode):
                 previous_context_content = "\n".join(md_content_lines[context_title_index + 1:image_content_index])
                 cut_previous_context_content = self._extract_context_with_limit(previous_context_content, 200, "up")
 
-                # 直後のコンテキスト内容を抽出する（画像行より後ろの行）
+                # 提取后面的上下文内容（图像行之后的行）
                 following_title_index = len(md_content_lines)
                 for j in range(image_content_index + 1, len(md_content_lines)):
                     title_match = MdImgNode.__TITLE_PATTERN.match(md_content_lines[j])
@@ -92,31 +112,32 @@ class MdImgNode(BaseNode):
 
     def _extract_context_with_limit(self, extract_content: str, max_chars: int, direction: str) -> str:
         """
-        コンテキスト内容から指定した長さのテキストを切り出し、画像行をスキップする
+        从上下文内容中提取指定长度的文本，并跳过图像行
+
         Args:
-            extract_content:   コンテキスト内容
-            max_chars:  切り出す長さ
-            direction:  コンテキストの方向。up は上方へ切り出すこと、down は下方へ切り出すことを表す
+            extract_content: 上下文内容
+            max_chars: 要提取的长度
+            direction: 上下文的方向。up表示向上提取，down表示向下提取
 
         Returns:
-            切り出した後のテキストを返す
+            返回截取后的文本
         """
-        # 1. 抽出した内容を行ごとに分割する
+        # 1. 将提取的内容按行分割
         lines = extract_content.split('\n')
         final_paragraph = []
         current_paragraph = []
 
-        # 2. 連続する空でない行を 1 つの段落にまとめる
+        # 2. 将连续的非空行合并为一个段落
         for line in lines:
-            # 文字列の両端の空白文字を除去する
+            # 去除字符串两端的空白字符
             stripped_line = line.strip()
-            # 現在の行が空行なら、現在の段落を最終結果に追加し、新しい段落を作成する
+            # 如果当前行为空行，则将当前段落添加到最终结果并创建新段落
             if not stripped_line:
                 if current_paragraph:
                     final_paragraph.append('\n'.join(current_paragraph))
                     current_paragraph = []
             else:
-                # 現在の行が画像行なら、現在の段落を最終結果に追加し、新しい段落を作成する
+                # 如果当前行为图像行，则将当前段落添加到最终结果并创建新段落
                 if re.match(r"^!\[.*?\]\(.*?\)$", stripped_line):
                     if current_paragraph:
                         final_paragraph.append('\n'.join(current_paragraph))
@@ -124,31 +145,31 @@ class MdImgNode(BaseNode):
                     continue
                 current_paragraph.append(line)
 
-        # 3. 最後の行が空行でない場合も、current_paragraph の内容を 1 つの段落にまとめて最終結果に追加する
+        # 3. 如果最后一行不是空行，则也将current_paragraph的内容作为一个段落添加到最终结果
         if current_paragraph:
             final_paragraph.append('\n'.join(current_paragraph))
 
-        # 4. max_chars の長さのコンテキストを切り出す
-        # direction が up の場合は段落を逆順にする
+        # 4. 截取max_chars长度的上下文
+        # 如果direction是up，则将段落反转
         if direction == "up":
             final_paragraph.reverse()
 
-        # 5. 段落を走査する
+        # 5. 遍历段落
         total_chars = 0
         selected_paragraphs = []
         for para in final_paragraph:
             para_chars = len(para)
-            # 選択済み段落の文字数が max_chars を超える場合は段落の追加を停止する
+            # 如果已选择段落的字符数超过max_chars并且已有选择的段落，则停止添加段落
             if total_chars + para_chars > max_chars and selected_paragraphs:
                 break
             selected_paragraphs.append(para)
             total_chars += para_chars
 
-        # direction が up の場合は最終的に選択した段落を逆順にする
+        # 如果direction是up，则将最终选择的段落反转
         if direction == "up":
             selected_paragraphs.reverse()
 
-        #  最終的に選択した段落を文字列に連結して返す
+        # 将最终选择的段落连接成字符串返回
         return '\n\n'.join(selected_paragraphs)
 
     def _generate_image_summary(self, image_dict: dict) -> dict:
@@ -187,11 +208,12 @@ class MdImgNode(BaseNode):
 
     def _throttle_summary_request(self, timestamps: deque, max_requests: int, time_window: int = 30) -> None:
         """
-        画像要約リクエストのスロットリングを行う。(スライディングウィンドウアルゴリズム)
+        对图像摘要请求进行限流。(滑动窗口算法)
+
         Args:
-            timestamps: リクエストのタイムスタンプを保持する deque。
-            max_requests: 指定された時間内で許可される最大リクエスト数。
-            time_window: 時間ウィンドウ（秒単位）。
+            timestamps: 保存请求时间戳的deque。
+            max_requests: 在指定时间内允许的最大请求数。
+            time_window: 时间窗口（秒）。
         """
         current_time = time.monotonic()
         while timestamps and current_time - timestamps[0] > time_window:
@@ -210,14 +232,15 @@ class MdImgNode(BaseNode):
             md_content: str
     ) -> str:
         """
-        MinIO に画像をアップロードし、Markdown の内容を新しい画像 URL で更新する。
-        Args:
-            md_path: Markdown ファイルのパス。
-            image_summary_dict: 画像の base64 文字列をキー、その要約を値とする辞書。
-            md_content: 元の Markdown 内容。
-        Returns:
-            新しい画像 URL で更新された Markdown 内容。
+        将图像上传到MinIO，并用新的图像URL更新Markdown内容。
 
+        Args:
+            md_path: Markdown文件路径。
+            image_summary_dict: 以图像base64字符串为键，其摘要为值的字典。
+            md_content: 原始Markdown内容。
+
+        Returns:
+            使用新图像URL更新后的Markdown内容。
         """
         for image_base64, image_summary in image_summary_dict.items():
             image_bytes = base64.b64decode(image_base64)

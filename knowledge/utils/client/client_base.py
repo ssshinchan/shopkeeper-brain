@@ -10,16 +10,16 @@ T = TypeVar("T")
 
 class BaseClientManager:
     """
-    クライアントマネージャーの基底クラス。以下を提供する：
-        - _require_env(): 環境変数の検証
-        - _get_or_create(): ダブルチェックロックのテンプレートメソッド
+    客户端管理器基类，提供：
+        - _require_env()：环境变量校验
+        - _get_or_create()：双重检查锁模板方法
 
-    サブクラスは「クライアントをどう作成するか」だけに集中すればよく、ロック処理を繰り返し書く必要はない。
+    子类只需要关注「怎么创建客户端」，不用重复写锁逻辑。
     """
 
     @staticmethod
     def _require_env(key: str) -> str:
-        """必須の環境変数を読み込む。欠落している場合は即座に例外を送出する。"""
+        """读取必需的环境变量，缺失时立即抛异常。"""
         value = os.getenv(key)
         if not value:
             raise EnvironmentError(f"缺少必需的环境变量: {key}")
@@ -28,22 +28,22 @@ class BaseClientManager:
     @classmethod
     def _get_or_create(cls, attr_name: str, lock: threading.Lock, factory):
         """
-        ダブルチェックロックの汎用テンプレート。
+        双重检查锁的通用模板。
         Args:
-            attr_name: クラス属性名（例: "_minio_client"）
-            lock: 対応するスレッドロック
-            factory: 引数なしのファクトリ関数。クライアントインスタンスを返す
+            attr_name: 类属性名（如 "_minio_client"）
+            lock: 对应的线程锁
+            factory: 无参工厂函数，返回客户端实例
 
         Returns:
-            キャッシュ済み、または新しく作成したクライアントインスタンス
+            缓存的或新创建的客户端实例
         """
-        # 1 回目のチェック（ロックなしの高速パス）
+        # 第一次检查（无锁，快速路径）
         instance = getattr(cls, attr_name, None)
         if instance is not None:
             return instance
 
         with lock:
-            # 2 回目のチェック（ロック保持中、並行実行による重複生成を防ぐ）
+            # 第二次检查（持锁，防并发重复创建）
             instance = getattr(cls, attr_name, None)
             if instance is not None:
                 return instance

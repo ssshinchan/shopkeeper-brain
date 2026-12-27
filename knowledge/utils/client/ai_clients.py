@@ -12,7 +12,7 @@ load_dotenv()
 
 
 class AIClients(BaseClientManager):
-    """AI モデル系クライアント"""
+    """AI 模型类客户端"""
 
     _openai_client: Optional[OpenAI] = None
     _openai_lock = threading.Lock()
@@ -89,26 +89,26 @@ class AIClients(BaseClientManager):
         except Exception as e:
             raise ConnectionError(f"OpenAI 连接失败: {e}") from e
 
-    # ── BGE-M3 埋め込みモデルクライアント ──
+    # ── BGE-M3嵌入模型客户端 ──
     @classmethod
     def get_bge_m3_client(cls) -> BGEM3EmbeddingFunction:
         return cls._get_or_create("_bge_m3_client", cls._bge_m3_lock, cls._create_bge_m3_client)
 
     @classmethod
-    def _create_bge_m3_client(cls):
+    def _create_bge_m3_client(cls) -> BGEM3EmbeddingFunction:
         """
-        bge_m3 クライアントを作成する
+        创建bge_m3 客户端
         Returns:
         """
 
         try:
-            # 1. 環境変数を取得する
+            # 1. 获取环境变量
             model_name = cls._require_env('BGE_M3_PATH')
             device = cls._require_env('BGE_DEVICE')
             fp16_str = cls._require_env('BGE_FP16')
 
             fp16 = fp16_str.lower() in ("true", "1")
-            # 2. 作成する
+            # 2. 创建
             bge_m3_ef = BGEM3EmbeddingFunction(
                 model_name=model_name,
                 device=device,
@@ -121,7 +121,7 @@ class AIClients(BaseClientManager):
         except Exception as e:
             raise ConnectionError(f"BGE_M3嵌入模型客户端创建失败: {e}") from e
 
-    # ── BGE リランクモデルクライアント ──
+    # ── BGE-重排序模型客户端 ──
     @classmethod
     def get_bge_rerank_client(cls):
         return cls._get_or_create("_bge_rerank_client",
@@ -131,18 +131,18 @@ class AIClients(BaseClientManager):
     @classmethod
     def _create_bge_rerank_client(cls):
         """
-        bge_m3 リランクモデルクライアントを作成する
+        创建bge_m3 重排序模型客户端
         Returns:
         """
 
         try:
-            # 1. 環境変数を取得する
+            # 1. 获取环境变量
             model_name_or_path = cls._require_env('BGE_RERANKER_LARGE')
             device = cls._require_env('BGE_DEVICE')
             fp16_str = cls._require_env('BGE_FP16')
             fp16 = fp16_str.lower() in ("true", "1")
 
-            # 2. 作成する
+            # 2. 创建
             reranker = FlagReranker(
                 model_name_or_path=model_name_or_path,
                 device=device,
@@ -160,7 +160,7 @@ class AIClients(BaseClientManager):
 if __name__ == '__main__':
     # llm_client: ChatOpenAI = AIClients.get_llm_client()
     #
-    # llm_response = llm_client.invoke("ジョークを 1 つ話してください。出力形式は json にしてください")
+    # llm_response = llm_client.invoke("请您给我讲一个笑话，要求输出格式是一个json")
     #
     # llm_result = llm_response.content
     #
