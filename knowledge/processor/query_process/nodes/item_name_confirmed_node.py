@@ -166,12 +166,8 @@ class _ItemNameAligner:
         """
         混合检索向量数据库Milvus
         """
-        try:
-            milvus_client = StorageClients.get_milvus_client()
-            bge_m3_client = AIClients.get_bge_m3_client()
-        except Exception as e:
-            logging.error(f"获取客户端失败: {e}")
-            return
+        milvus_client = StorageClients.get_milvus_client()
+        bge_m3_client = AIClients.get_bge_m3_client()
 
         vectors = generate_bge_m3_hybrid_vectors(bge_m3_client, item_names)
 
