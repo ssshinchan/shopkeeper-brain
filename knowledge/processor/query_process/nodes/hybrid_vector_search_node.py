@@ -11,7 +11,7 @@ from utils.client.storage_clients import StorageClients
 
 
 class HybridVectorSearchNode(BaseNode):
-    name = "HybridVectorSearchNode"
+    name = "hybrid_vector_search_node"
 
     def process(self, state: QueryGraphState) -> QueryGraphState:
         # 校验参数

@@ -62,6 +62,7 @@ class HyDeVectorSearchNode(BaseNode):
         """
         利用LLM生成原始查询的假设性描述
         :param rewritten_query: 改写后的用户查询
+        :param item_names: 商品名列表
         :return:
         """
         llm = AIClients.get_llm_client()
